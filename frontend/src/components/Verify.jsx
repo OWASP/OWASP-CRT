@@ -28,6 +28,8 @@ const Verify = () => {
     const status = params.get('status');
     const user = params.get('user');
     const userId = params.get('userid');
+    const signedName = params.get('name') || '';
+    const nameSig = params.get('sig') || '';
     const urlErrorMsg = params.get('message');
 
     const rawPending = sessionStorage.getItem('crt_oauth_pending');
@@ -55,14 +57,14 @@ const Verify = () => {
 
     if (status === 'success' && isValidUser && userId) {
       setStep(3);
-      pollForCertificate(user, userId);
+      pollForCertificate(user, userId, signedName, nameSig);
     } else {
       setStep(1);
       setErrorMsg(urlErrorMsg || "Authentication failed or malformed identity detected.");
     }
   }, []);
 
-  const pollForCertificate = async (username, userId) => {
+  const pollForCertificate = async (username, userId, signedName, nameSig) => {
     if (!/^\d+$/.test(String(userId))) {
       setErrorMsg("Invalid certificate identity.");
       setStep(1);
@@ -121,7 +123,6 @@ const Verify = () => {
             isUpdated = true;
           }
         } else if (res.status === 403 || res.status === 429) {
-          // Fallback to raw content URL if GitHub REST API rate limit is reached
           const rawRes = await fetch(`${rawCertUrl}?t=${Date.now()}`);
           if (rawRes.ok) {
             isUpdated = true;
@@ -137,8 +138,13 @@ const Verify = () => {
           clearInterval(pollIntervalRef.current);
           setPollStatus("Matrix Generated Successfully!");
           setStep(4);
+          const nextParams = new URLSearchParams({ id: String(userId), fresh: 'true' });
+          if (signedName && nameSig) {
+            nextParams.set('name', signedName);
+            nextParams.set('sig', nameSig);
+          }
           redirectTimeoutRef.current = setTimeout(() => {
-            window.location.href = `?id=${userId}&fresh=true`;
+            window.location.href = `?${nextParams.toString()}`;
           }, 2000);
         }
       } catch (err) {
@@ -171,8 +177,7 @@ const Verify = () => {
   return (
     <div className="flex-1 flex items-center justify-center animate-fade-in w-full h-full min-h-[60vh] relative z-10">
       <div className="bg-white/[0.02] backdrop-blur-2xl border border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.5)] rounded-3xl w-full max-w-xl p-8 md:p-12 relative overflow-hidden transition-all">
-        
-        {/* Step Indicator */}
+
         <div className="flex items-center justify-center gap-2 mb-10">
           {[1, 2, 3, 4].map((s) => (
             <div key={s} className="flex items-center gap-2">
@@ -193,7 +198,7 @@ const Verify = () => {
           <div className="flex flex-col animate-[slideUp_0.4s_ease-out_forwards]">
             <h2 className="text-3xl font-bold mb-3 text-white">Who is claiming this?</h2>
             <p className="text-zinc-400 mb-8 text-sm md:text-base">Enter your full name exactly as you want it to appear on your official certificate.</p>
-            
+
             <div className="mb-8 relative">
               <input
                 type="text"
@@ -205,7 +210,7 @@ const Verify = () => {
                 autoFocus
               />
             </div>
-            
+
             <button
               onClick={handleNext}
               disabled={!name.trim()}
@@ -225,7 +230,7 @@ const Verify = () => {
             <p className="text-zinc-400 mb-8 max-w-md mx-auto text-sm md:text-base">
               We need to verify your contributions. Securely authenticate with GitHub to analyze your repository data.
             </p>
-            
+
             <button
               onClick={handleConnect}
               disabled={isProcessing}
@@ -234,7 +239,7 @@ const Verify = () => {
               {isProcessing ? <Loader2 className="w-5 h-5 animate-spin" /> : <Github className="w-5 h-5" />}
               {isProcessing ? "Redirecting..." : "Continue with GitHub"}
             </button>
-            
+
             <button
               onClick={() => setStep(1)}
               disabled={isProcessing}
