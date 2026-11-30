@@ -3,14 +3,14 @@
   "user": "m4sh-wacker",
   "real_name": "Mohammad-H Sadeghian",
   "tier": "Gold",
-  "score": "0.133011",
-  "last_issued": 1795337192,
+  "score": "0.176954",
+  "last_issued": 1796043224,
   "stats": {
     "first_commit_date": "2026-01-30",
-    "merged_commits": "68",
+    "merged_commits": "103",
     "project_count": "2",
-    "lines_added": "67755",
-    "lines_removed": "1245",
+    "lines_added": "81725",
+    "lines_removed": "5606",
     "repositories": [
       "OWASP/wstg",
       "OWASP/DecodeBox"
