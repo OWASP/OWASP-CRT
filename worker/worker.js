@@ -14,7 +14,29 @@ export default {
       return sanitized || null;
     };
 
+    const toBase64Url = (bytes) => {
+      let binary = "";
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    };
+
+    const createNameCommitment = async (userId, fullName) => {
+      const normalized = String(fullName || "").trim().replace(/\s+/g, " ");
+      if (!normalized) return { salt: "", nameHash: "" };
+
+      const saltBytes = crypto.getRandomValues(new Uint8Array(16));
+      const salt = toBase64Url(saltBytes);
+      const message = new TextEncoder().encode(`v1:${userId}:${normalized}:${salt}`);
+      const digest = await crypto.subtle.digest("SHA-256", message);
+      const nameHash = toBase64Url(new Uint8Array(digest));
+
+      return { salt, nameHash };
+    };
+
     const ALLOWED_ORIGIN = "https://crt.owasp.org";
+    const APP_BASE_URL = "https://crt.owasp.org";
     const CALLBACK_URL = `${url.origin}/`;
     const COOKIE_NAME = "__Host-owasp_oauth_csrf";
 
@@ -104,10 +126,9 @@ export default {
       const userData = await userResponse.json();
       const verifiedUsername = userData.login;
       const verifiedUserId = userData.id.toString();
-      const safeFullName = stateName || verifiedUsername;
+      const customFullName = stateName || "";
 
-      // Edge Validation: Check 24-hour rate limit before dispatching action.
-      const COOLDOWN_SECONDS = 86400; 
+      const COOLDOWN_SECONDS = 86400;
       const nowSeconds = Math.floor(Date.now() / 1000);
 
       const readDataRecord = async (path) => {
@@ -163,7 +184,8 @@ export default {
         throw new Error(`Rate Limit Exceeded: You must wait ${hoursLeft} hours before requesting a new certificate.`);
       }
 
-      // Dispatch GitHub Action via Repository Dispatch (Sending User Token Securely)
+      const { salt: nameSalt, nameHash } = await createNameCommitment(verifiedUserId, customFullName);
+
       const dispatchResponse = await fetch(`https://api.github.com/repos/${env.REPO_OWNER}/${env.REPO_NAME}/dispatches`, {
         method: "POST",
         headers: {
@@ -175,7 +197,8 @@ export default {
         body: JSON.stringify({
           event_type: "generate_cert_event",
           client_payload: {
-            full_name: safeFullName,
+            full_name: customFullName,
+            name_hash: nameHash,
             github_user: verifiedUsername,
             github_id: verifiedUserId,
             user_token: userAccessToken
@@ -194,7 +217,10 @@ export default {
       const safeUserJSON = jsonForScript(verifiedUsername);
       const safeUserIdJSON = jsonForScript(verifiedUserId);
       const safeCsrfJSON = jsonForScript(stateCsrf);
+      const safeNameJSON = jsonForScript(customFullName);
+      const safeSigJSON = jsonForScript(nameSalt);
       const targetOriginJSON = jsonForScript(ALLOWED_ORIGIN);
+      const appBaseUrlJSON = jsonForScript(APP_BASE_URL);
 
       const html = `
         <!DOCTYPE html>
@@ -235,18 +261,29 @@ export default {
             </div>
             <script>
               const targetOrigin = ${targetOriginJSON};
+              const appBaseUrl = ${appBaseUrlJSON};
               const payload = {
                 status: 'success',
                 user: ${safeUserJSON},
                 userid: ${safeUserIdJSON},
-                csrf: ${safeCsrfJSON}
+                csrf: ${safeCsrfJSON},
+                name: ${safeNameJSON},
+                sig: ${safeSigJSON}
               };
 
               if (window.opener) {
                 window.opener.postMessage(payload, targetOrigin);
                 setTimeout(() => { window.close(); }, 300);
               } else {
-                window.location.href = targetOrigin + '/?status=success&user=' + encodeURIComponent(${safeUserJSON}) + '&userid=' + encodeURIComponent(${safeUserIdJSON}) + '&csrf=' + encodeURIComponent(${safeCsrfJSON});
+                const params = new URLSearchParams({
+                  status: 'success',
+                  user: ${safeUserJSON},
+                  userid: ${safeUserIdJSON},
+                  csrf: ${safeCsrfJSON}
+                });
+                if (${safeNameJSON}) params.set('name', ${safeNameJSON});
+                if (${safeSigJSON}) params.set('sig', ${safeSigJSON});
+                window.location.href = appBaseUrl + '/?' + params.toString();
               }
             </script>
           </body>
@@ -262,6 +299,7 @@ export default {
     } catch (error) {
       const safeErrorMessage = escapeHTML(error.message || "Unknown error");
       const targetOriginJSON = jsonForScript(ALLOWED_ORIGIN);
+      const appBaseUrlJSON = jsonForScript(APP_BASE_URL);
 
       const html = `
         <!DOCTYPE html>
@@ -276,9 +314,9 @@ export default {
               .bg-blobs { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: radial-gradient(ellipse at center, transparent 40%, #05050A 100%); }
               .blob { position: absolute; top: 50%; left: 50%; width: 45vw; height: 45vw; border-radius: 50%; mix-blend-mode: screen; filter: blur(100px); opacity: 0.15; animation: pulse 4s infinite alternate ease-in-out; }
               .blob-1 { background: #6366f1; transform: translate(-80%, -80%); animation-delay: 0s; }
-              .blob-2 { background: #ef4444; transform: translate( -20%, -80%); animation-delay: -1s; } /* Red accent for error */
+              .blob-2 { background: #ef4444; transform: translate( -20%, -80%); animation-delay: -1s; }
               .blob-3 { background: #3b82f6; transform: translate(-50%, -20%); animation-delay: -2s; }
-              @keyframes pulse { 0% { opacity: 0.1; } 100% { opacity: 0.2; transform: scale(1.05); } }
+              @keyframes pulse { 0% { opacity: 0.1; } 100% { opacity: 0.2; transform: scale(1.05) translate(var(--tx, 0), var(--ty, 0)); } }
               .glass-card { position: relative; z-index: 10; background: rgba(255, 255, 255, 0.02); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 24px; padding: 40px; text-align: center; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5); width: 85%; max-width: 420px; animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
               @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
               .icon-box { width: 64px; height: 64px; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 20px auto; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: #f87171; box-shadow: 0 0 20px rgba(239, 68, 68, 0.2); }
@@ -302,13 +340,14 @@ export default {
             </div>
             <script>
               const targetOrigin = ${targetOriginJSON};
+              const appBaseUrl = ${appBaseUrlJSON};
               const errMsg = ${jsonForScript(safeErrorMessage)};
               
               if (window.opener) {
                 window.opener.postMessage({ status: 'error', message: errMsg }, targetOrigin);
                 setTimeout(() => { window.close(); }, 1500);
               } else {
-                window.location.href = targetOrigin + '/?status=error&message=' + encodeURIComponent(errMsg);
+                window.location.href = appBaseUrl + '/?status=error&message=' + encodeURIComponent(errMsg);
               }
             </script>
           </body>
