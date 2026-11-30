@@ -13,6 +13,7 @@ const CertificateView = ({ certId, setCurrentView }) => {
   const [isExportingPdf, setIsExportingPdf] = useState(false);
 
   const { certUser, error } = useCertificateData(certId);
+  const shareUrl = certUser?.share_url || `${APP_CONFIG.domain}/?id=${certId}`;
 
   useEffect(() => {
     setPreviewImage(null);
@@ -82,28 +83,26 @@ const CertificateView = ({ certId, setCurrentView }) => {
       }
     }
 
-    const certUrl = `${APP_CONFIG.domain}/?id=${certId}`;
-    const linkedInUrl = `https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=${encodeURIComponent(certName)}&organizationName=OWASP%20Foundation&issueYear=${issueYear}&issueMonth=${issueMonth}&certUrl=${encodeURIComponent(certUrl)}&certId=${encodeURIComponent(`CRT-OWASP-${certId}`)}`;
+    const linkedInUrl = `https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=${encodeURIComponent(certName)}&organizationName=OWASP%20Foundation&issueYear=${issueYear}&issueMonth=${issueMonth}&certUrl=${encodeURIComponent(shareUrl)}&certId=${encodeURIComponent(`CRT-OWASP-${certId}`)}`;
     window.open(linkedInUrl, "_blank", "noopener,noreferrer");
   };
 
   const handleShareOnX = () => {
     if (!certUser) return;
     const tier = (certUser.tier || "Bronze").toUpperCase();
-    const certUrl = `${APP_CONFIG.domain}/?id=${certId}`;
     const text = `Proud to be recognized as an Official @owasp ${tier} Contributor! Check out my verified open-source security credential:`;
-    const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(certUrl)}`;
+    const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(shareUrl)}`;
     window.open(xUrl, "_blank", "noopener,noreferrer");
   };
 
   const handleCopyLink = async () => {
-    const certUrl = `${APP_CONFIG.domain}/?id=${certId}`;
+    if (!certUser) return;
     try {
       if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(certUrl);
+        await navigator.clipboard.writeText(shareUrl);
       } else {
         const textArea = document.createElement('textarea');
-        textArea.value = certUrl;
+        textArea.value = shareUrl;
         textArea.style.position = 'fixed';
         textArea.style.left = '-9999px';
         document.body.appendChild(textArea);
@@ -119,13 +118,17 @@ const CertificateView = ({ certId, setCurrentView }) => {
   };
 
   if (error) {
+    const isTampered = error === "INVALID_NAME_SIGNATURE";
     return (
       <div className="flex flex-col items-center justify-center text-center p-8 bg-red-500/10 border border-red-500/20 rounded-3xl max-w-lg mx-auto mt-20 backdrop-blur-md animate-fade-in">
         <ShieldAlert className="w-16 h-16 text-rose-400 mb-4" />
-        <h2 className="text-2xl font-bold text-white mb-2">Certificate Not Found</h2>
+        <h2 className="text-2xl font-bold text-white mb-2">
+          {isTampered ? "Invalid Certificate Signature" : "Certificate Not Found"}
+        </h2>
         <p className="text-zinc-400 leading-relaxed text-sm mb-6">
-          We couldn't verify a record for this URL. The link appears to be incomplete or invalid. 
-          If you are reviewing a credential, please request the exact link from the candidate.
+          {isTampered
+            ? "The name or cryptographic signature in this URL does not match our official records. This link may have been modified or truncated."
+            : "We couldn't verify a record for this URL. The link appears to be incomplete or invalid. If you are reviewing a credential, please request the exact link from the candidate."}
         </p>
         {setCurrentView && (
           <button
@@ -147,8 +150,8 @@ const CertificateView = ({ certId, setCurrentView }) => {
 
   const commits = parseInt(stats.merged_commits || '0', 10);
   let progress = 0;
-  if (currentTier === "BRONZE") { progress = Math.min((commits / 10) * 100, 100); } 
-  else if (currentTier === "SILVER") { progress = Math.min((commits / 50) * 100, 100); } 
+  if (currentTier === "BRONZE") { progress = Math.min((commits / 10) * 100, 100); }
+  else if (currentTier === "SILVER") { progress = Math.min((commits / 50) * 100, 100); }
   else { progress = 100; }
 
   return (
@@ -189,7 +192,7 @@ const CertificateView = ({ certId, setCurrentView }) => {
                     {stats.repositories.map(repo => (
                       <a
                         key={repo}
-                        href={`https://github.com/OWASP/${repo}`}
+                        href={`https://github.com/${repo}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="px-3 py-1.5 bg-white/[0.03] border border-white/[0.08] rounded-xl text-xs font-semibold text-white/80 shadow-[0_4px_12px_rgba(0,0,0,0.1)] flex items-center gap-1.5 hover:bg-white/[0.08] hover:text-white transition-colors"
@@ -231,11 +234,12 @@ const CertificateView = ({ certId, setCurrentView }) => {
 
             <div className="flex items-center justify-between p-1 sm:p-1.5 rounded-xl bg-black/40 border border-white/[0.08] shadow-inner w-full">
               <div className="flex-1 min-w-0 truncate px-2 sm:px-3 text-zinc-400 text-xs sm:text-sm font-mono select-all">
-                {APP_CONFIG.domain}/?id={certId}
+                {shareUrl}
               </div>
               <button 
                 onClick={handleCopyLink}
-                className={`shrink-0 py-1.5 px-3 sm:py-2 sm:px-4 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+                disabled={!certUser}
+                className={`shrink-0 py-1.5 px-3 sm:py-2 sm:px-4 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 disabled:opacity-50 ${
                   isCopied 
                     ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shadow-[0_0_15px_rgba(16,185,129,0.2)]' 
                     : 'bg-white/10 text-white hover:bg-white/20 border border-white/5 shadow-sm hover:shadow-md'
