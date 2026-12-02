@@ -1,0 +1,20 @@
+{
+  "id": "17499022",
+  "user": "kOaDT",
+  "real_name": "Lo Grambert",
+  "tier": "Silver",
+  "score": "0.000821",
+  "last_issued": 1796251001,
+  "stats": {
+    "first_commit_date": "2026-02-19",
+    "merged_commits": "3",
+    "project_count": "3",
+    "lines_added": "147",
+    "lines_removed": "3",
+    "repositories": [
+      "OWASP/www-project-vulnerable-web-applications-directory",
+      "OWASP/www-community",
+      "OWASP/OCSD"
+    ]
+  }
+}
