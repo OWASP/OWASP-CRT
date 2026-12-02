@@ -29,8 +29,6 @@ export const renderCertificateToCanvas = (canvas, certUser, setPreviewImage) => 
     default: images.pattern.src = `${APP_CONFIG.assetsPath}/stage-1.svg`; break;
   }
 
-  const capitalizeRegex = (str) => str.replace(/(^\w|\s\w)/g, m => m.toUpperCase());
-
   const getGradient = () => {
     const g = ctx.createLinearGradient(canvas.width, canvas.height, 0, 0);
     switch (currentTier) {
@@ -70,29 +68,13 @@ export const renderCertificateToCanvas = (canvas, certUser, setPreviewImage) => 
         drawLineJustified(ctx, currentLine, x, y, maxWidth);
         y += lineHeight;
         currentLine = [words[i]];
-        currentWidth = ctx.measureText(words[i] + ' ').width;
+        currentWidth = ctx.measureText(words[i]).width;
       }
     }
     if (currentLine.length > 0) {
       ctx.textAlign = 'left';
       ctx.fillText(currentLine.join(' '), x, y);
     }
-  };
-
-  const calculateLines = (ctx, text, maxWidth) => {
-    const words = text.split(' ');
-    let currentWidth = 0;
-    let lines = 1;
-    for (let i = 0; i < words.length; i++) {
-      const wordWidth = ctx.measureText(words[i] + ' ').width;
-      if (currentWidth + wordWidth <= maxWidth) {
-        currentWidth += wordWidth;
-      } else {
-        lines++;
-        currentWidth = ctx.measureText(words[i] + ' ').width;
-      }
-    }
-    return lines;
   };
 
   const generateQRCodeAdvanced = (options = {}) => {
@@ -221,10 +203,7 @@ export const renderCertificateToCanvas = (canvas, certUser, setPreviewImage) => 
         break;
     }
 
-    ctx.font = "200 62px 'Inter'";
-    const textLines = calculateLines(ctx, certText, 2100);
-    const startY = 1840, lineHeight = 95, paddingBottom = 10;
-    const dynamicRepoY = startY + (textLines * lineHeight) + paddingBottom;
+    const startY = 1840, lineHeight = 95;
 
     ctx.globalAlpha = 0.45;
     if (images.pattern.complete && images.pattern.naturalWidth !== 0) {
@@ -233,7 +212,7 @@ export const renderCertificateToCanvas = (canvas, certUser, setPreviewImage) => 
 
     ctx.globalAlpha = 1;
     if (images.sign.complete && images.sign.naturalWidth !== 0) {
-      ctx.drawImage(images.sign, 300, 2460, 440, 290);
+      ctx.drawImage(images.sign, 300, 2330, 440, 290);
     }
 
     ctx.globalCompositeOperation = "source-atop";
@@ -273,21 +252,17 @@ export const renderCertificateToCanvas = (canvas, certUser, setPreviewImage) => 
     const idWidth = ctx.measureText(certIdText).width;
     ctx.fillText(certIdText, bx + (bw - idWidth) / 2, 1082);
 
-    const displayName = certUser.real_name ? capitalizeRegex(certUser.real_name) : (certUser.user || "UNKNOWN");
+    const displayName = certUser.real_name || certUser.user || "UNKNOWN";
     const nameFontSize = getResponsiveFontSize(ctx, displayName, "Anton", 260, 2100);
     ctx.font = `400 ${nameFontSize}px 'Anton'`;
     ctx.fillText(displayName, 190, 1680);
 
-    ctx.font = "italic 400 60px 'Inter'";
-    const projectCount = certUser.stats?.project_count || 1;
-    ctx.fillText(`${projectCount} ${Number(projectCount) === 1 ? 'Repository' : 'Repositories'}`, 190, dynamicRepoY);
-
     ctx.font = "bold 90px 'Montserrat'";
-    ctx.fillText("Meysam Bal-afkan", 190, 2850);
-    ctx.fillText("Fatemeh Zahedi", 1510, 2850);
+    ctx.fillText("Meysam Bal-afkan", 190, 2720);
+    ctx.fillText("Fatemeh Zahedi", 1510, 2720);
     ctx.font = "400 50px 'Inter'";
-    ctx.fillText("OWASP-CRT Project Leader", 190, 2930);
-    ctx.fillText("OWASP-CRT Project Co-Leader", 1510, 2930);
+    ctx.fillText("OWASP-CRT Project Leader", 190, 2800);
+    ctx.fillText("OWASP-CRT Project Co-Leader", 1510, 2800);
 
     generateQRCodeAdvanced({ color: g });
 
@@ -348,7 +323,6 @@ export const renderCertificateToCanvas = (canvas, certUser, setPreviewImage) => 
         document.fonts.load('400 260px "Anton"'),
         document.fonts.load('200 62px "Inter"'),
         document.fonts.load('300 70px "Inter"'),
-        document.fonts.load('italic 400 60px "Inter"'),
         document.fonts.load('400 65px "Inter"'),
         document.fonts.load('bold 90px "Montserrat"'),
         document.fonts.load('400 50px "Inter"'),

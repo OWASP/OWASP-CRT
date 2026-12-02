@@ -97,6 +97,7 @@ const CertificateView = ({ certId, setCurrentView }) => {
   };
 
   const handleCopyLink = async () => {
+    if (!certUser) return;
     const certUrl = `${APP_CONFIG.domain}/?id=${certId}`;
     try {
       if (navigator.clipboard && window.isSecureContext) {
@@ -189,7 +190,7 @@ const CertificateView = ({ certId, setCurrentView }) => {
                     {stats.repositories.map(repo => (
                       <a
                         key={repo}
-                        href={`https://github.com/OWASP/${repo}`}
+                        href={repo.includes('/') ? `https://github.com/${repo}` : `https://github.com/OWASP/${repo}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="px-3 py-1.5 bg-white/[0.03] border border-white/[0.08] rounded-xl text-xs font-semibold text-white/80 shadow-[0_4px_12px_rgba(0,0,0,0.1)] flex items-center gap-1.5 hover:bg-white/[0.08] hover:text-white transition-colors"
@@ -235,7 +236,8 @@ const CertificateView = ({ certId, setCurrentView }) => {
               </div>
               <button 
                 onClick={handleCopyLink}
-                className={`shrink-0 py-1.5 px-3 sm:py-2 sm:px-4 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+                disabled={!certUser}
+                className={`shrink-0 py-1.5 px-3 sm:py-2 sm:px-4 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 disabled:opacity-50 ${
                   isCopied 
                     ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shadow-[0_0_15px_rgba(16,185,129,0.2)]' 
                     : 'bg-white/10 text-white hover:bg-white/20 border border-white/5 shadow-sm hover:shadow-md'
