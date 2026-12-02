@@ -203,6 +203,13 @@ def main():
     lines += [
         "Before merging, check that every added entry is the project's own repo or org, "
         "not a shared repo, an unrelated tool or a personal account.",
+        "",
+        "---",
+        "",
+        "> [!NOTE]",
+        "> This PR is generated automatically by `.github/workflows/sync-external-repos.yml` "
+        "and is rebuilt every Monday while it is open, so commits pushed to this branch will be overwritten.",
+        "> To fix an entry, open a separate PR that edits `config/external-repos.overrides.json`.",
     ]
     report = "\n".join(lines) + "\n"
     print(report)
