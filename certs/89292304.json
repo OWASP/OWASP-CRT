@@ -1,0 +1,18 @@
+{
+  "id": "89292304",
+  "user": "emmanuelmj",
+  "real_name": "MJ Emmanuel",
+  "tier": "Bronze",
+  "score": "0.000554",
+  "last_issued": 1796225057,
+  "stats": {
+    "first_commit_date": "2026-12-02",
+    "merged_commits": "1",
+    "project_count": "1",
+    "lines_added": "214",
+    "lines_removed": "0",
+    "repositories": [
+      "OWASP/Nettacker"
+    ]
+  }
+}
