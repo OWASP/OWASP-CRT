@@ -97,6 +97,17 @@ jobs:
           cert_path = f"db_branch/certs/{user_id}.json"
           attempt_path = f"db_branch/attempts/{user_id}.json"
 
+          def set_step_output(key, value):
+              gh_out = os.environ.get("GITHUB_OUTPUT")
+              if gh_out:
+                  clean_val = str(value or "").replace("\r", "").replace("\n", "")
+                  with open(gh_out, "a", encoding="utf-8") as out_f:
+                      out_f.write(f"{key}={clean_val}\n")
+
+          def safe_github_login(value):
+              val = str(value or "").strip()
+              return val if re.fullmatch(r'[a-zA-Z0-9-]{1,39}', val) else ""
+
           def sanitize_message(msg):
               safe = str(msg)
               if gh_token:
@@ -113,15 +124,21 @@ jobs:
 
           def abort_with_error(msg, apply_limit=False):
               safe_msg = sanitize_message(msg)
+              safe_user = safe_github_login(user)
+              set_step_output("commit_user", safe_user or user_id)
+              set_step_output("commit_kind", "attempt")
               print(f"::error::{safe_msg}")
               os.makedirs("db_branch/attempts", exist_ok=True)
+              attempt_payload = {
+                  "last_attempt": int(now),
+                  "status": "error",
+                  "message": safe_msg,
+                  "apply_limit": apply_limit
+              }
+              if safe_user:
+                  attempt_payload["user"] = safe_user
               with open(attempt_path, "w", encoding="utf-8") as f:
-                  json.dump({
-                      "last_attempt": int(now),
-                      "status": "error",
-                      "message": safe_msg,
-                      "apply_limit": apply_limit
-                  }, f)
+                  json.dump(attempt_payload, f)
               sys.exit(1)
 
           try:
@@ -513,6 +530,9 @@ jobs:
               with open(file_path, "w", encoding="utf-8") as f:
                   json.dump(payload, f, ensure_ascii=False, indent=2)
 
+              set_step_output("commit_user", safe_github_login(user) or cert_id)
+              set_step_output("commit_kind", "cert")
+
               print("[*] Process complete. Certificate record updated.")
           except Exception as e:
               abort_with_error(f"Internal Processing Error: {type(e).__name__}")
@@ -520,6 +540,9 @@ jobs:
 
       - name: Commit and Push Records to Data Branch
         if: always()
+        env:
+          COMMIT_USER: ${{ steps.generate.outputs.commit_user }}
+          COMMIT_KIND: ${{ steps.generate.outputs.commit_kind }}
         run: |
           if [ -d "db_branch" ]; then
             cd db_branch
@@ -534,7 +557,15 @@ jobs:
               exit 0
             fi
 
-            git commit -m "db(sys): update certificate record [skip ci]"
+            if [ "$COMMIT_KIND" = "cert" ] && [ -n "$COMMIT_USER" ]; then
+              COMMIT_MSG="db(cert): update certificate for $COMMIT_USER [skip ci]"
+            elif [ "$COMMIT_KIND" = "attempt" ] && [ -n "$COMMIT_USER" ]; then
+              COMMIT_MSG="db(attempt): record failed check for $COMMIT_USER [skip ci]"
+            else
+              COMMIT_MSG="db(sys): update certificate record [skip ci]"
+            fi
+
+            git commit -m "$COMMIT_MSG"
 
             max_attempts=5
             attempt=1
