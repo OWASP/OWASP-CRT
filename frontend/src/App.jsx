@@ -2,12 +2,6 @@ import React, { useState, useEffect, useRef, Suspense, lazy, Component } from 'r
 import { Loader2, RefreshCw } from 'lucide-react';
 import Navbar from './components/Navbar';
 import Home from './components/Home';
-import {
-  buildCertificateQuery,
-  decodeCertificateToken,
-  getCertificateIdFromUrl,
-  parseCertificateParamsFromSearch,
-} from './utils/nameSignature';
 
 const Verify = lazy(() => import('./components/Verify'));
 const CertificateView = lazy(() => import('./components/CertificateView'));
@@ -120,7 +114,7 @@ const App = () => {
       const params = new URLSearchParams(window.location.search);
       const path = window.location.pathname;
 
-      const id = getCertificateIdFromUrl(window.location.search);
+      const id = params.get('id');
       const status = params.get('status');
 
       if (id) {
@@ -151,10 +145,7 @@ const App = () => {
       home: 'OWASP-CRT | Community Recognition Tool',
       about: 'About | OWASP-CRT',
       verify: 'Claim Certificate | OWASP-CRT',
-      certificate:
-        certId && certId !== 'INVALID_TOKEN'
-          ? `Credential CRT-OWASP-${certId} | OWASP-CRT`
-          : 'Invalid Credential | OWASP-CRT',
+      certificate: certId ? `Credential CRT-OWASP-${certId} | OWASP-CRT` : 'Credential | OWASP-CRT',
       '404': 'Page Not Found | OWASP-CRT',
     };
     document.title = titles[currentView] || 'OWASP-CRT';
@@ -170,41 +161,12 @@ const App = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleViewCertificate = (input) => {
-    const cleanInput = String(input || '').trim();
-    if (!cleanInput) return;
-
-    let targetId = cleanInput;
-    let targetQuery = `?id=${encodeURIComponent(cleanInput)}`;
-
-    if (/^https?:\/\//i.test(cleanInput) || cleanInput.startsWith('?')) {
-      try {
-        const search = cleanInput.startsWith('?')
-          ? cleanInput
-          : new URL(cleanInput).search;
-        const parsed = parseCertificateParamsFromSearch(search);
-
-        if (parsed.isTamperedToken) {
-          targetId = 'INVALID_TOKEN';
-          targetQuery = search;
-        } else if (parsed.id) {
-          targetId = parsed.id;
-          targetQuery = buildCertificateQuery(parsed.id, parsed.name, parsed.sig);
-        }
-      } catch {
-        // Fallback to raw input
-      }
-    } else if (!/^\d+$/.test(cleanInput)) {
-      const decoded = decodeCertificateToken(cleanInput);
-      if (decoded) {
-        targetId = decoded.id;
-        targetQuery = `?c=${encodeURIComponent(cleanInput)}`;
-      }
-    }
-
-    setCertId(targetId);
+  const handleViewCertificate = (id) => {
+    const cleanId = String(id).trim();
+    if (!cleanId) return;
+    setCertId(cleanId);
     setCurrentView('certificate');
-    window.history.pushState(null, '', `${basePath}/${targetQuery}`);
+    window.history.pushState(null, '', `${basePath}/?id=${encodeURIComponent(cleanId)}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
