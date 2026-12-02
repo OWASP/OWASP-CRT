@@ -1,0 +1,32 @@
+{
+  "_comment": "Manual corrections to the OWASP Project Inventory, applied by scripts/sync_external_repos.py. 'target' is 'owner' (whole org) or 'owner/repo'. This file is never overwritten by the sync.",
+  "include": [
+    {
+      "target": "factionsecurity/faction",
+      "project": "faction",
+      "reason": "Inventory github_url points to the GitHub Sponsors page (github.com/sponsors/factionsecurity)."
+    }
+  ],
+  "exclude": [
+    {
+      "target": "zaproxy/zap-extensions",
+      "project": "attack-surface-detector",
+      "reason": "Shared repository for every ZAP add-on; would credit all ZAP contributors."
+    },
+    {
+      "target": "angr/angr",
+      "project": "embedded-application-security",
+      "reason": "Unrelated binary analysis framework, not the project's repository."
+    },
+    {
+      "target": "appthreat/vuln-list",
+      "project": "dep-scan",
+      "reason": "Vulnerability data repository, not the dep-scan project repository."
+    },
+    {
+      "target": "TheHive-Project/TheHive",
+      "project": "vulnerability-management-center",
+      "reason": "Unrelated product, not the project's repository."
+    }
+  ]
+}
