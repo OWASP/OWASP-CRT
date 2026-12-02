@@ -1,5 +1,17 @@
 {
-  "_comment": "Manual corrections to the OWASP Project Inventory, applied by scripts/sync_external_repos.py. 'target' is 'owner' (whole org) or 'owner/repo'. This file is never overwritten by the sync.",
+  "_comment": [
+    "Manual fixes for wrong or missing GitHub links in the OWASP Project Inventory (https://owasp.org/projects).",
+    "",
+    "config/external-repos.json is regenerated from the inventory every week, so hand edits there are lost.",
+    "Put corrections here instead: scripts/sync_external_repos.py applies them on every run and never overwrites this file.",
+    "",
+    "exclude: the inventory links this repo or org, but it must NOT count (shared repo, unrelated project, ...).",
+    "include: the inventory link is missing or broken; count this repo or org anyway.",
+    "",
+    "target:  'owner/repo' for a single repository, or 'owner' for a whole GitHub organization.",
+    "project: the project's slug on owasp.org/projects, for reference.",
+    "reason:  why the override is needed. Remove the entry once the inventory link is fixed."
+  ],
   "include": [
     {
       "target": "factionsecurity/faction",
