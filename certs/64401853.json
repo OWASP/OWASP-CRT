@@ -1,0 +1,18 @@
+{
+  "id": "64401853",
+  "user": "chinmaypant21",
+  "real_name": "Chinmay Pant",
+  "tier": "Gold",
+  "score": "0.904660",
+  "last_issued": 1796224917,
+  "stats": {
+    "first_commit_date": "2026-05-26",
+    "merged_commits": "25",
+    "project_count": "1",
+    "lines_added": "1000943",
+    "lines_removed": "2000466",
+    "repositories": [
+      "OWASP/secure-headers-project"
+    ]
+  }
+}
