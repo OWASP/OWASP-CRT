@@ -1,0 +1,21 @@
+{
+  "id": "32578528",
+  "user": "syedDS",
+  "real_name": "syed aamiruddin",
+  "tier": "Gold",
+  "score": "0.018504",
+  "last_issued": 1796316663,
+  "stats": {
+    "first_commit_date": "2026-03-23",
+    "merged_commits": "27",
+    "project_count": "4",
+    "lines_added": "6407",
+    "lines_removed": "799",
+    "repositories": [
+      "OWASP/www-project-agentic-skills-top-10",
+      "GenAI-Security-Project/GenAI-LLM-Top10",
+      "GenAI-Security-Project/finbot-ctf",
+      "OWASP/Agentic-Evidence"
+    ]
+  }
+}
