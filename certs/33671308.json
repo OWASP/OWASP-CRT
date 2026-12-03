@@ -1,0 +1,40 @@
+{
+  "id": "33671308",
+  "user": "martinmarsicano",
+  "real_name": "Martin Marsicano",
+  "tier": "Gold",
+  "score": "0.081269",
+  "last_issued": 1796336397,
+  "stats": {
+    "first_commit_date": "2018-01-22",
+    "merged_commits": "210",
+    "project_count": "23",
+    "lines_added": "17635",
+    "lines_removed": "3842",
+    "repositories": [
+      "OWASP/www-chapter-san-jose",
+      "OWASP/www-chapter-panama-city",
+      "OWASP/www-project-security-shepherd",
+      "OWASP/www-project-security-knowledge-framework",
+      "OWASP/masvs",
+      "OWASP/owasp.github.io",
+      "OWASP/www-project-defectdojo",
+      "OWASP/www-chapter-el-salvador",
+      "OWASP/www--site-theme",
+      "OWASP/www-chapter-san-pedro-sula",
+      "OWASP/threat-dragon",
+      "OWASP/www-project-mobile-top-10",
+      "OWASP/www-project-modsecurity-core-rule-set",
+      "OWASP/www-chapter-guatemala",
+      "OWASP/www-project-mobile-app-security",
+      "OWASP/www-project-csrfguard",
+      "OWASP/www-chapter-tegucigalpa",
+      "OWASP/www-project-application-security-verification-standard",
+      "OWASP/www-chapter-uruguay",
+      "OWASP/www-revent-latam",
+      "OWASP/www-project-integration-standards",
+      "OWASP/www-event-2021-latam-at-home",
+      "OWASP/Top10"
+    ]
+  }
+}
