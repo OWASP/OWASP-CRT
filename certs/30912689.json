@@ -1,0 +1,19 @@
+{
+  "id": "30912689",
+  "user": "spassarop",
+  "real_name": "Sebastin Passaro",
+  "tier": "Gold",
+  "score": "0.020826",
+  "last_issued": 1796339259,
+  "stats": {
+    "first_commit_date": "2022-08-18",
+    "merged_commits": "78",
+    "project_count": "2",
+    "lines_added": "1929",
+    "lines_removed": "967",
+    "repositories": [
+      "OWASP/www-project-top-10-for-large-language-model-applications",
+      "OWASP/www-chapter-uruguay"
+    ]
+  }
+}
