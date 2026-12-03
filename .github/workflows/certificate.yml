@@ -186,6 +186,20 @@ jobs:
               print("[*] Phase 1: Fast Threaded REST Search (Squashed/Co-authored)...")
               search_headers = headers.copy()
               search_headers['Accept'] = 'application/vnd.github+json'
+
+              # Search API calls (commits and users) share a 30 req/min budget.
+              # On a rate limit, wait as long as GitHub asks instead of guessing.
+              SEARCH_MAX_RETRIES = 5
+
+              def rate_limit_wait(err, attempt):
+                  h = err.headers or {}
+                  retry_after = h.get('Retry-After', '')
+                  if retry_after.isdigit():
+                      return min(int(retry_after) + 1, 65)
+                  reset = h.get('X-RateLimit-Reset', '')
+                  if h.get('X-RateLimit-Remaining') == '0' and reset.isdigit():
+                      return min(max(int(reset) - time.time() + 1, 1), 65)
+                  return min(3 * (2 ** attempt), 60)
               
               queries_to_run = set()
               for org in ORG_NAMES:
@@ -227,11 +241,9 @@ jobs:
                               page += 1
                       except urllib.error.HTTPError as e:
                           # Retry the same page on rate limiting instead of skipping it.
-                          if e.code in [403, 429] and rate_limit_retries < 3:
+                          if e.code in [403, 429] and rate_limit_retries < SEARCH_MAX_RETRIES:
                               rate_limit_retries += 1
-                              retry_after = e.headers.get('Retry-After') if e.headers else None
-                              wait = int(retry_after) if retry_after and retry_after.isdigit() else 3 * (2 ** rate_limit_retries)
-                              time.sleep(min(wait, 60))
+                              time.sleep(rate_limit_wait(e, rate_limit_retries))
                               continue
                           break
                       except Exception:
@@ -347,20 +359,26 @@ jobs:
                   if email in verified_emails_cache: return verified_emails_cache[email]
                   
                   # Fallback to slow API ONLY if email was never used in Phase 3
-                  try:
-                      search_url = f"https://api.github.com/search/users?q={urllib.parse.quote(email)}"
-                      req = urllib.request.Request(search_url, headers=search_headers)
-                      with urllib.request.urlopen(req) as response:
-                          res = json.loads(response.read().decode())
-                          if res.get('total_count', 0) > 0:
-                              is_owner = any(
-                                  item.get('node_id') == expected_author_id
-                                  for item in res.get('items', [])
-                              )
-                              verified_emails_cache[email] = is_owner
-                              return is_owner
-                  except: pass
-                  verified_emails_cache[email] = False
+                  search_url = f"https://api.github.com/search/users?q={urllib.parse.quote(email)}"
+                  for attempt in range(1, SEARCH_MAX_RETRIES + 2):
+                      try:
+                          req = urllib.request.Request(search_url, headers=search_headers)
+                          with urllib.request.urlopen(req) as response:
+                              res = json.loads(response.read().decode())
+                          is_owner = any(
+                              item.get('node_id') == expected_author_id
+                              for item in res.get('items', [])
+                          )
+                          verified_emails_cache[email] = is_owner
+                          return is_owner
+                      except urllib.error.HTTPError as e:
+                          if e.code in [403, 429] and attempt <= SEARCH_MAX_RETRIES:
+                              time.sleep(rate_limit_wait(e, attempt))
+                              continue
+                          break
+                      except Exception:
+                          break
+                  # Lookup failed (not a "no" answer): don't cache, so a later commit can retry it.
                   return False
 
               commits_by_repo = {}
