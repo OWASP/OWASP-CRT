@@ -1,0 +1,44 @@
+{
+  "_comment": [
+    "Manual fixes for wrong or missing GitHub links in the OWASP Project Inventory (https://owasp.org/projects).",
+    "",
+    "config/external-repos.json is regenerated from the inventory every week, so hand edits there are lost.",
+    "Put corrections here instead: scripts/sync_external_repos.py applies them on every run and never overwrites this file.",
+    "",
+    "exclude: the inventory links this repo or org, but it must NOT count (shared repo, unrelated project, ...).",
+    "include: the inventory link is missing or broken; count this repo or org anyway.",
+    "",
+    "target:  'owner/repo' for a single repository, or 'owner' for a whole GitHub organization.",
+    "project: the project's slug on owasp.org/projects, for reference.",
+    "reason:  why the override is needed. Remove the entry once the inventory link is fixed."
+  ],
+  "include": [
+    {
+      "target": "factionsecurity/faction",
+      "project": "faction",
+      "reason": "Inventory github_url points to the GitHub Sponsors page (github.com/sponsors/factionsecurity)."
+    }
+  ],
+  "exclude": [
+    {
+      "target": "zaproxy/zap-extensions",
+      "project": "attack-surface-detector",
+      "reason": "Shared repository for every ZAP add-on; would credit all ZAP contributors."
+    },
+    {
+      "target": "angr/angr",
+      "project": "embedded-application-security",
+      "reason": "Unrelated binary analysis framework, not the project's repository."
+    },
+    {
+      "target": "appthreat/vuln-list",
+      "project": "dep-scan",
+      "reason": "Vulnerability data repository, not the dep-scan project repository."
+    },
+    {
+      "target": "TheHive-Project/TheHive",
+      "project": "vulnerability-management-center",
+      "reason": "Unrelated product, not the project's repository."
+    }
+  ]
+}

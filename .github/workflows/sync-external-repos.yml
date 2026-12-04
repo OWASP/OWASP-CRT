@@ -1,0 +1,60 @@
+name: Sync External OWASP Repositories
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-external-repos
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - name: Sync from OWASP Project Inventory
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SYNC_REPORT: ${{ runner.temp }}/sync-report.md
+        run: python3 scripts/sync_external_repos.py
+
+      - name: Open or update pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SYNC_REPORT: ${{ runner.temp }}/sync-report.md
+        run: |
+          if [ -z "$(git status --porcelain -- config/external-repos.json)" ]; then
+            echo "[*] External repository list is up to date."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          branch="chore/sync-external-repos"
+          git checkout -b "$branch"
+          git add config/external-repos.json
+          git commit -m "chore: sync external OWASP repositories from Project Inventory"
+          git push --force --set-upstream origin "$branch"
+
+          title="chore: sync external OWASP repositories"
+          if gh pr view "$branch" --json state --jq .state 2>/dev/null | grep -q OPEN; then
+            gh pr edit "$branch" --body-file "$SYNC_REPORT"
+          else
+            gh pr create --base main --head "$branch" --title "$title" --body-file "$SYNC_REPORT"
+          fi

@@ -52,7 +52,32 @@ jobs:
           gh_token = os.environ.get('GH_TOKEN', '')
           ORG_NAMES = ['OWASP', 'GenAI-Security-Project']
           ORG_SET = {o.upper() for o in ORG_NAMES}
-              
+
+          # Official OWASP projects hosted outside the core orgs, synced from the
+          # OWASP Project Inventory by scripts/sync_external_repos.py.
+          EXTERNAL_ORGS, EXTERNAL_REPOS = [], []
+          try:
+              with open("config/external-repos.json", "r", encoding="utf-8") as f:
+                  _ext = json.load(f)
+              EXTERNAL_ORGS = [o["owner"] for o in _ext.get("orgs", []) if o.get("owner")]
+              EXTERNAL_REPOS = [r["repo"] for r in _ext.get("repos", []) if "/" in r.get("repo", "")]
+          except FileNotFoundError:
+              pass
+          except Exception as e:
+              print(f"::warning::Could not load config/external-repos.json, using core orgs only: {e}")
+
+          TRACKED_ORG_SET = ORG_SET | {o.upper() for o in EXTERNAL_ORGS}
+          TRACKED_REPO_SET = {r.upper() for r in EXTERNAL_REPOS}
+
+          def is_tracked(repo_full):
+              owner = repo_full.split('/', 1)[0].upper()
+              return owner in TRACKED_ORG_SET or repo_full.upper() in TRACKED_REPO_SET
+
+          # Commit search ORs stacked org:/repo: qualifiers, so external targets
+          # are searched in batches to stay within the 30 req/min search limit.
+          EXTERNAL_QUALIFIERS = [f"org:{o}" for o in EXTERNAL_ORGS] + [f"repo:{r}" for r in EXTERNAL_REPOS]
+          SEARCH_BATCH_SIZE = 25
+
           cooldown_seconds = 86400
           
           cert_path = f"db_branch/certs/{user_id}.json"
@@ -161,6 +186,20 @@ jobs:
               print("[*] Phase 1: Fast Threaded REST Search (Squashed/Co-authored)...")
               search_headers = headers.copy()
               search_headers['Accept'] = 'application/vnd.github+json'
+
+              # Search API calls (commits and users) share a 30 req/min budget.
+              # On a rate limit, wait as long as GitHub asks instead of guessing.
+              SEARCH_MAX_RETRIES = 5
+
+              def rate_limit_wait(err, attempt):
+                  h = err.headers or {}
+                  retry_after = h.get('Retry-After', '')
+                  if retry_after.isdigit():
+                      return min(int(retry_after) + 1, 65)
+                  reset = h.get('X-RateLimit-Reset', '')
+                  if h.get('X-RateLimit-Remaining') == '0' and reset.isdigit():
+                      return min(max(int(reset) - time.time() + 1, 1), 65)
+                  return min(3 * (2 ** attempt), 60)
               
               queries_to_run = set()
               for org in ORG_NAMES:
@@ -170,10 +209,19 @@ jobs:
                       if raw_name and raw_name.lower() != user.lower():
                           queries_to_run.add(f'"{raw_name}" {qualifier}:{org}')
 
+              for i in range(0, len(EXTERNAL_QUALIFIERS), SEARCH_BATCH_SIZE):
+                  batch = ' '.join(EXTERNAL_QUALIFIERS[i:i + SEARCH_BATCH_SIZE])
+                  queries_to_run.add(f"author:{user} {batch}")
+                  queries_to_run.add(f'"{user}" {batch}')
+                  if raw_name and raw_name.lower() != user.lower():
+                      queries_to_run.add(f'"{raw_name}" {batch}')
+
               def search_rest_query(q_str):
                   local_commits = set()
                   local_repos = {}
-                  for page in range(1, 5): 
+                  page = 1
+                  rate_limit_retries = 0
+                  while page < 5:
                       encoded_query = urllib.parse.quote(q_str)
                       search_url = f"https://api.github.com/search/commits?q={encoded_query}&per_page=100&page={page}"
                       req = urllib.request.Request(search_url, headers=search_headers)
@@ -185,14 +233,17 @@ jobs:
                                   sha = item['sha']
                                   repo_full = item['repository']['full_name']
                                   owner, repo_name = repo_full.split('/')
-                                  if owner.upper() in ORG_SET:
+                                  if is_tracked(repo_full):
                                       local_commits.add((owner, repo_name, sha))
                                       local_repos[repo_full] = {"owner": owner, "name": repo_name}
                               if len(items) < 100:
                                   break
+                              page += 1
                       except urllib.error.HTTPError as e:
-                          if e.code in [403, 429]:
-                              time.sleep(3)
+                          # Retry the same page on rate limiting instead of skipping it.
+                          if e.code in [403, 429] and rate_limit_retries < SEARCH_MAX_RETRIES:
+                              rate_limit_retries += 1
+                              time.sleep(rate_limit_wait(e, rate_limit_retries))
                               continue
                           break
                       except Exception:
@@ -228,7 +279,7 @@ jobs:
                           collection = user_data.get(f'y{y}', {})
                           for contrib in collection.get('commitContributionsByRepository', []):
                               repo_node = contrib.get('repository')
-                              if repo_node and repo_node['owner']['login'].upper() in ORG_SET:
+                              if repo_node and is_tracked(repo_node['nameWithOwner']):
                                   target_repos_dict[repo_node['nameWithOwner']] = {
                                       "owner": repo_node['owner']['login'], 
                                       "name": repo_node['name']
@@ -243,7 +294,7 @@ jobs:
                           if event.get('type') in ['PushEvent', 'PullRequestEvent', 'IssuesEvent']:
                               repo_full = event['repo']['name']
                               owner, name = repo_full.split('/')
-                              if owner.upper() in ORG_SET and repo_full not in target_repos_dict:
+                              if is_tracked(repo_full) and repo_full not in target_repos_dict:
                                   target_repos_dict[repo_full] = {"owner": owner, "name": name}
               except: pass
 
@@ -308,20 +359,26 @@ jobs:
                   if email in verified_emails_cache: return verified_emails_cache[email]
                   
                   # Fallback to slow API ONLY if email was never used in Phase 3
-                  try:
-                      search_url = f"https://api.github.com/search/users?q={urllib.parse.quote(email)}"
-                      req = urllib.request.Request(search_url, headers=search_headers)
-                      with urllib.request.urlopen(req) as response:
-                          res = json.loads(response.read().decode())
-                          if res.get('total_count', 0) > 0:
-                              is_owner = any(
-                                  item.get('node_id') == expected_author_id
-                                  for item in res.get('items', [])
-                              )
-                              verified_emails_cache[email] = is_owner
-                              return is_owner
-                  except: pass
-                  verified_emails_cache[email] = False
+                  search_url = f"https://api.github.com/search/users?q={urllib.parse.quote(email)}"
+                  for attempt in range(1, SEARCH_MAX_RETRIES + 2):
+                      try:
+                          req = urllib.request.Request(search_url, headers=search_headers)
+                          with urllib.request.urlopen(req) as response:
+                              res = json.loads(response.read().decode())
+                          is_owner = any(
+                              item.get('node_id') == expected_author_id
+                              for item in res.get('items', [])
+                          )
+                          verified_emails_cache[email] = is_owner
+                          return is_owner
+                      except urllib.error.HTTPError as e:
+                          if e.code in [403, 429] and attempt <= SEARCH_MAX_RETRIES:
+                              time.sleep(rate_limit_wait(e, attempt))
+                              continue
+                          break
+                      except Exception:
+                          break
+                  # Lookup failed (not a "no" answer): don't cache, so a later commit can retry it.
                   return False
 
               commits_by_repo = {}
@@ -398,7 +455,7 @@ jobs:
               total_commits = len(unique_commits)
               
               if total_commits == 0:
-                  abort_with_error("No verified commits found in the OWASP or GenAI Security Project repositories.", apply_limit=True)
+                  abort_with_error("No verified commits found in OWASP project repositories (including GenAI Security Project and external OWASP projects).", apply_limit=True)
 
               total_added = sum(c['added'] for c in unique_commits.values())
               total_removed = sum(c['removed'] for c in unique_commits.values())
