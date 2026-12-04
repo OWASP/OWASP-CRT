@@ -3,18 +3,18 @@
   "user": "Galaxy-sc",
   "real_name": "Meysam Bal-afkan",
   "tier": "Gold",
-  "score": "0.076615",
-  "last_issued": 1796217366,
+  "score": "0.076933",
+  "last_issued": 1796368015,
   "stats": {
     "first_commit_date": "2025-12-30",
-    "merged_commits": "122",
+    "merged_commits": "123",
     "project_count": "4",
-    "lines_added": "17357",
-    "lines_removed": "7822",
+    "lines_added": "17369",
+    "lines_removed": "7858",
     "repositories": [
-      "OWASP/mastg",
       "OWASP/Robotics-Security-Testing-Guide",
       "OWASP/wstg",
+      "OWASP/mastg",
       "OWASP/OWASP-CRT"
     ]
   }
