@@ -1,0 +1,18 @@
+{
+  "id": "218333269",
+  "user": "prx-my",
+  "real_name": "Prakhar Gupta",
+  "tier": "Gold",
+  "score": "0.027736",
+  "last_issued": 1796483215,
+  "stats": {
+    "first_commit_date": "2026-09-21",
+    "merged_commits": "44",
+    "project_count": "1",
+    "lines_added": "9402",
+    "lines_removed": "1096",
+    "repositories": [
+      "OWASP/cve-lite-cli"
+    ]
+  }
+}
