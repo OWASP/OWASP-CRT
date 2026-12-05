@@ -1,0 +1,18 @@
+{
+  "id": "217660470",
+  "user": "Medhansh-741",
+  "real_name": "Medhansh Kapoor",
+  "tier": "Silver",
+  "score": "0.003579",
+  "last_issued": 1796491338,
+  "stats": {
+    "first_commit_date": "2026-11-27",
+    "merged_commits": "7",
+    "project_count": "1",
+    "lines_added": "1283",
+    "lines_removed": "22",
+    "repositories": [
+      "OWASP/cve-lite-cli"
+    ]
+  }
+}
