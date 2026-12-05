@@ -1,0 +1,18 @@
+{
+  "id": "68224623",
+  "user": "CodeStarGM",
+  "real_name": "Ghous Muhammad",
+  "tier": "Bronze",
+  "score": "0.000246",
+  "last_issued": 1796456659,
+  "stats": {
+    "first_commit_date": "2026-11-28",
+    "merged_commits": "1",
+    "project_count": "1",
+    "lines_added": "22",
+    "lines_removed": "7",
+    "repositories": [
+      "OWASP/Nest"
+    ]
+  }
+}
