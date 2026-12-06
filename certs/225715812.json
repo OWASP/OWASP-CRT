@@ -3,18 +3,18 @@
   "user": "paolocostanzo",
   "real_name": "Paolo Costanzo",
   "tier": "Gold",
-  "score": "0.011513",
-  "last_issued": 1796319149,
+  "score": "0.012180",
+  "last_issued": 1796549346,
   "stats": {
     "first_commit_date": "2026-10-25",
-    "merged_commits": "16",
+    "merged_commits": "19",
     "project_count": "3",
-    "lines_added": "4836",
-    "lines_removed": "70",
+    "lines_added": "4888",
+    "lines_removed": "76",
     "repositories": [
       "OWASP/Agentic-Evidence",
-      "GenAI-Security-Project/GenAI-Red-Team-Lab",
-      "OWASP/AISVS"
+      "OWASP/AISVS",
+      "GenAI-Security-Project/GenAI-Red-Team-Lab"
     ]
   }
 }
