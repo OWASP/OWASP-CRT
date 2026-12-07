@@ -251,6 +251,12 @@
       ]
     },
     {
+      "repo": "pluribus-one/waf-advanced-ruleset-management",
+      "projects": [
+        "waf-advanced-ruleset-management"
+      ]
+    },
+    {
       "repo": "precogly/precogly",
       "projects": [
         "precogly"
