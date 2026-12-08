@@ -1,0 +1,18 @@
+{
+  "id": "255975130",
+  "user": "enesbaldemir",
+  "real_name": "Enes Baldemir",
+  "tier": "Gold",
+  "score": "0.011658",
+  "last_issued": 1796708927,
+  "stats": {
+    "first_commit_date": "2026-10-08",
+    "merged_commits": "34",
+    "project_count": "1",
+    "lines_added": "1783",
+    "lines_removed": "734",
+    "repositories": [
+      "OWASP/wstg"
+    ]
+  }
+}
