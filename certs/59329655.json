@@ -1,0 +1,18 @@
+{
+  "id": "59329655",
+  "user": "Bimo754",
+  "real_name": "Mohamad Chahed",
+  "tier": "Bronze",
+  "score": "0.000191",
+  "last_issued": 1796715983,
+  "stats": {
+    "first_commit_date": "2026-09-23",
+    "merged_commits": "1",
+    "project_count": "1",
+    "lines_added": "1",
+    "lines_removed": "1",
+    "repositories": [
+      "OWASP/wstg"
+    ]
+  }
+}
