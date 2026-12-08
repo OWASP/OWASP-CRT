@@ -151,8 +151,8 @@ const Verify = () => {
     const cleanName = name.trim().replace(/\s+/g, ' ');
     if (!cleanName) return;
 
-    if (cleanName.length < 2 || cleanName.length > 20) {
-      setErrorMsg(`Name must be between 2 and 20 characters (${cleanName.length}/20).`);
+    if (cleanName.length < 2 || cleanName.length > 30) {
+      setErrorMsg(`Name must be between 2 and 30 characters (${cleanName.length}/30).`);
       return;
     }
 
@@ -198,6 +198,7 @@ const Verify = () => {
               <input
                 type="text"
                 value={name}
+                maxLength={30}
                 onChange={(e) => { setName(e.target.value); setErrorMsg(''); }}
                 onKeyDown={(e) => e.key === 'Enter' && handleNext()}
                 placeholder="e.g. Meysam Bal-afkan"
