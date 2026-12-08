@@ -113,8 +113,8 @@ jobs:
               if cooldown_seconds > 0 and last_time > 0 and (now - last_time) < cooldown_seconds:
                   abort_with_error("Rate Limit Exceeded. Cooldown active.", apply_limit=True)
 
-              if len(raw_name) > 20:
-                  abort_with_error("Input Error: Name exceeds 20 characters.")
+              if len(raw_name) > 30:
+                  abort_with_error("Input Error: Name exceeds 30 characters.")
               if re.search(r'[^\w\s.\-]', raw_name):
                   abort_with_error("Input Error: Name contains restricted characters.")
                   
