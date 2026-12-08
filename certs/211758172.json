@@ -1,0 +1,18 @@
+{
+  "id": "211758172",
+  "user": "Haqyar-1",
+  "real_name": "Haqyar",
+  "tier": "Bronze",
+  "score": "0.000421",
+  "last_issued": 1796715602,
+  "stats": {
+    "first_commit_date": "2026-04-24",
+    "merged_commits": "2",
+    "project_count": "1",
+    "lines_added": "14",
+    "lines_removed": "8",
+    "repositories": [
+      "OWASP/wstg"
+    ]
+  }
+}
