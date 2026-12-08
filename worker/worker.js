@@ -10,8 +10,13 @@ export default {
 
     const sanitizeFullName = (name) => {
       if (!name) return null;
-      const sanitized = name.replace(/[^a-zA-Z\s\-]/g, '').replace(/\s+/g, ' ').substring(0, 30).trim();
-      return sanitized || null;
+      const sanitized = name
+        .replace(/[^a-zA-Z\s\-]/g, '')
+        .replace(/\s+/g, ' ')
+        .substring(0, 30)
+        .trim();
+      if (sanitized.length < 2) return null;
+      return sanitized;
     };
 
     const ALLOWED_ORIGIN = "https://crt.owasp.org";
