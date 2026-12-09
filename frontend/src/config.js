@@ -11,3 +11,5 @@ export const APP_CONFIG = {
   domain: "https://crt.owasp.org",
   assetsPath: "/assets", // Assets load from root due to custom domain
 };
+
+export const SCORE_THRESHOLDS = { silver: 0.000818, gold: 0.006063 };
