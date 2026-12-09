@@ -6,6 +6,17 @@ import { renderCertificateToCanvas } from '../utils/certificateRenderer';
 import { formatNumber } from '../utils/format';
 import { APP_CONFIG, SCORE_THRESHOLDS } from '../config';
 
+// Certificate = Bronze / Silver / Gold (the document)
+// Level       = Verified / Advanced / Elite Contributor (the person)
+const TIER_INFO = {
+  BRONZE: { certificate: 'Bronze', level: 'Verified Contributor' },
+  SILVER: { certificate: 'Silver', level: 'Advanced Contributor' },
+  GOLD:   { certificate: 'Gold',   level: 'Elite Contributor' },
+};
+const NEXT_TIER = { BRONZE: 'SILVER', SILVER: 'GOLD' };
+const getTierInfo = (tier) =>
+  TIER_INFO[String(tier || 'BRONZE').toUpperCase()] || TIER_INFO.BRONZE;
+
 const CertificateView = ({ certId, setCurrentView }) => {
   const canvasRef = useRef(null);
   const [previewImage, setPreviewImage] = useState(null);
@@ -67,10 +78,7 @@ const CertificateView = ({ certId, setCurrentView }) => {
 
   const handleAddToLinkedIn = () => {
     if (!certUser) return;
-    const tier = (certUser.tier || "Bronze").toUpperCase();
-    let certName = "OWASP Verified Contributor";
-    if (tier === 'SILVER') certName = "OWASP Advanced Contributor";
-    if (tier === 'GOLD') certName = "OWASP Elite Contributor";
+    const certName = `OWASP ${getTierInfo(certUser.tier).level}`;
 
     let issueYear = new Date().getFullYear();
     let issueMonth = new Date().getMonth() + 1;
@@ -90,9 +98,9 @@ const CertificateView = ({ certId, setCurrentView }) => {
 
   const handleShareOnX = () => {
     if (!certUser) return;
-    const tier = (certUser.tier || "Bronze").toUpperCase();
+    const { level } = getTierInfo(certUser.tier);
     const certUrl = `${APP_CONFIG.domain}/?id=${certId}`;
-    const text = `Proud to be recognized as an Official @owasp ${tier} Contributor! Check out my verified open-source security credential:`;
+    const text = `Proud to be recognized as an Official @owasp ${level}! Check out my verified open-source security credential:`;
     const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(certUrl)}`;
     window.open(xUrl, "_blank", "noopener,noreferrer");
   };
@@ -154,16 +162,15 @@ const CertificateView = ({ certId, setCurrentView }) => {
   let progress = null, progressLabel = '', progressDetail = '';
   if (currentTier === 'GOLD') {
     progress = 100;
-    progressLabel = 'Highest tier reached';
-    progressDetail = 'Gold is the top contributor tier.';
+    progressLabel = 'Highest level reached';
+    progressDetail = `${TIER_INFO.GOLD.level} is the highest contributor level.`;
   } else if (Number.isFinite(score)) {
     if (currentTier === 'SILVER') {
       progress = clamp(((score - silver) / (gold - silver)) * 100);
-      progressLabel = 'Progress to Gold';
     } else {
       progress = clamp((score / silver) * 100);
-      progressLabel = 'Progress to Silver';
     }
+    progressLabel = `Progress to ${getTierInfo(NEXT_TIER[currentTier]).level}`;
     progressDetail = 'Based on your contribution score (commits, lines added/removed).';
   }
 
@@ -195,7 +202,7 @@ const CertificateView = ({ certId, setCurrentView }) => {
                 <StatCard title="Commits" value={formatNumber(stats.merged_commits || '0')} icon={GitCommit} color="text-purple-400" bg="bg-purple-500/10" border="border-purple-500/20" />
                 <StatCard title="Projects" value={formatNumber(stats.project_count || '0')} icon={FolderGit2} color="text-blue-400" bg="bg-blue-500/10" border="border-blue-500/20" />
                 <StatCard title="Lines Added" value={`+${formatNumber(stats.lines_added || '0')}`} icon={FilePlus} color="text-emerald-400" bg="bg-emerald-500/10" border="border-emerald-500/20" />
-                <StatCard title="Tier" value={currentTier} icon={Award} color={tierColor} bg={tierBg} border={tierBorder} />
+                <StatCard title="Certificate" value={currentTier} hint={getTierInfo(currentTier).level} hintColor={tierColor} icon={Award} color={tierColor} bg={tierBg} border={tierBorder} />
               </div>
 
               {stats.repositories && stats.repositories.length > 0 && (
@@ -218,24 +225,24 @@ const CertificateView = ({ certId, setCurrentView }) => {
               )}
 
               {progress !== null && (
-                  <div className="bg-white/[0.02] backdrop-blur-xl border border-white/[0.05] shadow-[0_8px_32px_rgba(0,0,0,0.3)] rounded-2xl p-5 animate-[slideUp_0.5s_ease-out_0.4s_forwards] opacity-0 mt-1">
-                    <div className="flex justify-between items-end mb-3">
-                      <span className="text-zinc-400 text-[11px] font-bold tracking-widest uppercase flex items-center gap-1.5">
-                        <Target className="w-3.5 h-3.5" /> {progressLabel}
-                      </span>
-                      <span className="text-xl font-bold drop-shadow-md">{Math.round(progress)}%</span>
-                    </div>
-                    <div className="w-full h-2.5 bg-black/50 rounded-full overflow-hidden border border-white/[0.05] shadow-inner">
-                      <div
-                        className="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-fuchsia-500 rounded-full relative transition-all duration-1000 ease-out"
-                        style={{ width: `${progress}%` }}
-                      >
-                        <div className="absolute inset-0 bg-white/20 animate-pulse"></div>
-                      </div>
-                    </div>
-                    <p className="text-zinc-500 text-[11px] mt-3 leading-snug">{progressDetail}</p>
+                <div className="bg-white/[0.02] backdrop-blur-xl border border-white/[0.05] shadow-[0_8px_32px_rgba(0,0,0,0.3)] rounded-2xl p-5 animate-[slideUp_0.5s_ease-out_0.4s_forwards] opacity-0 mt-1">
+                  <div className="flex justify-between items-end mb-3">
+                    <span className="text-zinc-400 text-[11px] font-bold tracking-widest uppercase flex items-center gap-1.5">
+                      <Target className="w-3.5 h-3.5" /> {progressLabel}
+                    </span>
+                    <span className="text-xl font-bold drop-shadow-md">{Math.round(progress)}%</span>
                   </div>
-                )}
+                  <div className="w-full h-2.5 bg-black/50 rounded-full overflow-hidden border border-white/[0.05] shadow-inner">
+                    <div
+                      className="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-fuchsia-500 rounded-full relative transition-all duration-1000 ease-out"
+                      style={{ width: `${progress}%` }}
+                    >
+                      <div className="absolute inset-0 bg-white/20 animate-pulse"></div>
+                    </div>
+                  </div>
+                  <p className="text-zinc-500 text-[11px] mt-3 leading-snug">{progressDetail}</p>
+                </div>
+              )}
             </div>
           )}
 
