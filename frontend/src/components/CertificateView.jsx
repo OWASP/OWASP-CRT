@@ -3,7 +3,8 @@ import { Download, Linkedin, Loader2, GitCommit, FolderGit2, FilePlus, Award, Ch
 import StatCard from './StatCard';
 import { useCertificateData } from '../hooks/useCertificateData';
 import { renderCertificateToCanvas } from '../utils/certificateRenderer';
-import { APP_CONFIG } from '../config';
+import { formatNumber } from '../utils/format';
+import { APP_CONFIG, SCORE_THRESHOLDS } from '../config';
 
 const CertificateView = ({ certId, setCurrentView }) => {
   const canvasRef = useRef(null);
@@ -177,9 +178,9 @@ const CertificateView = ({ certId, setCurrentView }) => {
           {certUser && (
             <div className="flex flex-col gap-4">
               <div className="grid grid-cols-2 gap-3 lg:gap-4 animate-[slideUp_0.5s_ease-out_0.2s_forwards] opacity-0">
-                <StatCard title="Commits" value={stats.merged_commits || '0'} icon={GitCommit} color="text-purple-400" bg="bg-purple-500/10" border="border-purple-500/20" />
-                <StatCard title="Projects" value={stats.project_count || '0'} icon={FolderGit2} color="text-blue-400" bg="bg-blue-500/10" border="border-blue-500/20" />
-                <StatCard title="Lines Added" value={`+${stats.lines_added || '0'}`} icon={FilePlus} color="text-emerald-400" bg="bg-emerald-500/10" border="border-emerald-500/20" />
+                <StatCard title="Commits" value={formatNumber(stats.merged_commits || '0')} icon={GitCommit} color="text-purple-400" bg="bg-purple-500/10" border="border-purple-500/20" />
+                <StatCard title="Projects" value={formatNumber(stats.project_count || '0')} icon={FolderGit2} color="text-blue-400" bg="bg-blue-500/10" border="border-blue-500/20" />
+                <StatCard title="Lines Added" value={`+${formatNumber(stats.lines_added || '0')}`} icon={FilePlus} color="text-emerald-400" bg="bg-emerald-500/10" border="border-emerald-500/20" />
                 <StatCard title="Tier" value={currentTier} icon={Award} color={tierColor} bg={tierBg} border={tierBorder} />
               </div>
 
