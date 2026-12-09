@@ -147,11 +147,25 @@ const CertificateView = ({ certId, setCurrentView }) => {
   if (currentTier === "SILVER") { tierColor = "text-blue-400"; tierBg = "bg-blue-500/10"; tierBorder = "border-blue-500/20"; }
   else if (currentTier === "GOLD") { tierColor = "text-pink-400"; tierBg = "bg-pink-500/10"; tierBorder = "border-pink-500/20"; }
 
-  const commits = parseInt(stats.merged_commits || '0', 10);
-  let progress = 0;
-  if (currentTier === "BRONZE") { progress = Math.min((commits / 10) * 100, 100); } 
-  else if (currentTier === "SILVER") { progress = Math.min((commits / 50) * 100, 100); } 
-  else { progress = 100; }
+  const score = parseFloat(certUser?.score);
+  const { silver, gold } = SCORE_THRESHOLDS;
+  const clamp = (v) => Math.max(0, Math.min(100, v));
+
+  let progress = null, progressLabel = '', progressDetail = '';
+  if (currentTier === 'GOLD') {
+    progress = 100;
+    progressLabel = 'Highest tier reached';
+    progressDetail = 'Gold is the top contributor tier.';
+  } else if (Number.isFinite(score)) {
+    if (currentTier === 'SILVER') {
+      progress = clamp(((score - silver) / (gold - silver)) * 100);
+      progressLabel = 'Progress to Gold';
+    } else {
+      progress = clamp((score / silver) * 100);
+      progressLabel = 'Progress to Silver';
+    }
+    progressDetail = 'Based on your contribution score (commits, lines added/removed).';
+  }
 
   return (
     <div className="w-full max-w-7xl mx-auto animate-fade-in pt-4 pb-8 md:pt-6 md:pb-12 relative">
@@ -203,24 +217,25 @@ const CertificateView = ({ certId, setCurrentView }) => {
                 </div>
               )}
 
-              <div className="bg-white/[0.02] backdrop-blur-xl border border-white/[0.05] shadow-[0_8px_32px_rgba(0,0,0,0.3)] rounded-2xl p-5 animate-[slideUp_0.5s_ease-out_0.4s_forwards] opacity-0 mt-1">
-                <div className="flex justify-between items-end mb-3">
-                  <div>
-                    <span className="text-zinc-400 text-[11px] font-bold tracking-widest uppercase mb-1 flex items-center gap-1.5">
-                      <Target className="w-3.5 h-3.5" /> Level Progress
-                    </span>
+              {progress !== null && (
+                  <div className="bg-white/[0.02] backdrop-blur-xl border border-white/[0.05] shadow-[0_8px_32px_rgba(0,0,0,0.3)] rounded-2xl p-5 animate-[slideUp_0.5s_ease-out_0.4s_forwards] opacity-0 mt-1">
+                    <div className="flex justify-between items-end mb-3">
+                      <span className="text-zinc-400 text-[11px] font-bold tracking-widest uppercase flex items-center gap-1.5">
+                        <Target className="w-3.5 h-3.5" /> {progressLabel}
+                      </span>
+                      <span className="text-xl font-bold drop-shadow-md">{Math.round(progress)}%</span>
+                    </div>
+                    <div className="w-full h-2.5 bg-black/50 rounded-full overflow-hidden border border-white/[0.05] shadow-inner">
+                      <div
+                        className="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-fuchsia-500 rounded-full relative transition-all duration-1000 ease-out"
+                        style={{ width: `${progress}%` }}
+                      >
+                        <div className="absolute inset-0 bg-white/20 animate-pulse"></div>
+                      </div>
+                    </div>
+                    <p className="text-zinc-500 text-[11px] mt-3 leading-snug">{progressDetail}</p>
                   </div>
-                  <span className="text-xl font-bold drop-shadow-md">{Math.round(progress)}%</span>
-                </div>
-                <div className="w-full h-2.5 bg-black/50 rounded-full overflow-hidden border border-white/[0.05] shadow-inner">
-                  <div 
-                    className="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-fuchsia-500 rounded-full relative transition-all duration-1000 ease-out" 
-                    style={{ width: `${progress}%` }}
-                  >
-                    <div className="absolute inset-0 bg-white/20 animate-pulse"></div>
-                  </div>
-                </div>
-              </div>
+                )}
             </div>
           )}
 
