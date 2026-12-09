@@ -84,7 +84,7 @@ const CertificateView = ({ certId, setCurrentView }) => {
     }
 
     const certUrl = `${APP_CONFIG.domain}/?id=${certId}`;
-    const linkedInUrl = `https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=${encodeURIComponent(certName)}&organizationName=OWASP%20Foundation&issueYear=${issueYear}&issueMonth=${issueMonth}&certUrl=${encodeURIComponent(certUrl)}&certId=${encodeURIComponent(`CRT-OWASP-${certId}`)}`;
+    const linkedInUrl = `https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=${encodeURIComponent(certName)}&organizationName=OWASP®%20Foundation&issueYear=${issueYear}&issueMonth=${issueMonth}&certUrl=${encodeURIComponent(certUrl)}&certId=${encodeURIComponent(`CRT-OWASP-${certId}`)}`;
     window.open(linkedInUrl, "_blank", "noopener,noreferrer");
   };
 
