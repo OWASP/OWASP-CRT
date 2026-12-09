@@ -177,7 +177,7 @@ const App = () => {
       <div className="relative z-10 flex flex-col min-h-[100dvh]">
         <Navbar currentView={currentView} setCurrentView={handleSetView} />
 
-        <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-8 md:py-12 flex flex-col">
+        <main className={`flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 flex flex-col ${currentView === 'certificate' ? 'py-4 lg:py-3' : 'py-8 md:py-12'}`}>
           <ChunkErrorBoundary>
             <Suspense
               fallback={
@@ -199,7 +199,7 @@ const App = () => {
           </ChunkErrorBoundary>
         </main>
 
-        <footer className="py-6 text-center text-xs text-zinc-500 border-t border-white/[0.05] mt-auto backdrop-blur-md">
+        <footer className={`${currentView === 'certificate' ? 'py-6 lg:py-3' : 'py-6'} text-center text-xs text-zinc-500 border-t border-white/[0.05] mt-auto backdrop-blur-md`}>
           &copy; {new Date().getFullYear()} OWASP Foundation. Open Source Security.
         </footer>
       </div>
