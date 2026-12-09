@@ -1,6 +1,6 @@
 import React from 'react';
 
-const StatCard = ({ title, value, icon: Icon, color, bg, border }) => (
+const StatCard = ({ title, value, hint, hintColor, icon: Icon, color, bg, border }) => (
   <div className={`bg-white/[0.02] backdrop-blur-xl border border-white/[0.05] shadow-[0_4px_16px_rgba(0,0,0,0.2)] rounded-lg sm:rounded-xl p-2.5 sm:p-3 flex flex-col gap-1 transition-colors duration-300`}>
     <div className="flex justify-between items-center mb-0.5">
       <span className="text-zinc-400 text-[8px] sm:text-[9px] font-bold tracking-widest uppercase truncate pr-2">{title}</span>
@@ -9,6 +9,11 @@ const StatCard = ({ title, value, icon: Icon, color, bg, border }) => (
       </div>
     </div>
     <div className="text-lg sm:text-xl font-bold text-white drop-shadow-sm leading-none">{value}</div>
+    {hint && (
+      <div className={`mt-2 pt-2 border-t border-white/[0.06] text-[11px] sm:text-xs font-semibold leading-tight ${hintColor || 'text-zinc-400'}`}>
+        {hint}
+      </div>
+    )}
   </div>
 );
 
