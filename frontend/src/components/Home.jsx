@@ -214,7 +214,7 @@ const LiquidTierCard = ({ title, tierName, image, gradient, description, delay =
       </div>
     </div>
 
-    <div className="w-full p-6 pt-6 mt-0 md:pt-20 md:-mt-24 rounded-[2rem] relative z-0 border border-white/[0.08] group-hover:border-white/[0.15] transition-colors text-center flex flex-col items-center shadow-2xl bg-white/[0.02] backdrop-blur-2xl">
+    <div className="w-full p-6 pt-6 -mt-4 md:pt-20 md:-mt-24 rounded-[2rem] relative z-0 border border-white/[0.08] group-hover:border-white/[0.15] transition-colors text-center flex flex-col items-center shadow-2xl bg-white/[0.02] backdrop-blur-2xl">
       <div className={`inline-block px-4 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.08] text-xs font-extrabold tracking-widest uppercase mb-4 text-transparent bg-clip-text bg-gradient-to-r ${gradient}`}>
         {tierName} TIER
       </div>
