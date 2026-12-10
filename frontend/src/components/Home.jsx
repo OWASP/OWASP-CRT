@@ -196,7 +196,7 @@ const LiquidTierCard = ({ title, tierName, image, gradient, description, delay =
     <div className={`absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-gradient-to-br ${gradient} blur-[80px] opacity-[0.12] group-hover:opacity-25 transition-opacity duration-1000 rounded-full pointer-events-none`}></div>
 
     <div 
-      className="relative z-10 w-full max-w-[280px] aspect-[1/1.414] mb-8 transition-all duration-700 ease-[cubic-bezier(0.175,0.885,0.32,1.275)] group-hover:-translate-y-8 group-hover:scale-[1.08] group-hover:rotate-[3deg] cursor-pointer"
+      className="relative z-10 w-full max-w-[280px] aspect-[1/1.414] mb-0 md:mb-8 transition-all duration-700 ease-[cubic-bezier(0.175,0.885,0.32,1.275)] group-hover:-translate-y-8 group-hover:scale-[1.08] group-hover:rotate-[3deg] cursor-pointer"
       onClick={onClick}
     >
       <img 
@@ -214,7 +214,7 @@ const LiquidTierCard = ({ title, tierName, image, gradient, description, delay =
       </div>
     </div>
 
-    <div className="w-full p-6 pt-12 -mt-24 rounded-[2rem] relative z-0 border border-white/[0.08] group-hover:border-white/[0.15] transition-colors text-center flex flex-col items-center shadow-2xl bg-white/[0.02] backdrop-blur-2xl">
+    <div className="w-full p-6 pt-6 mt-0 md:pt-20 md:-mt-24 rounded-[2rem] relative z-0 border border-white/[0.08] group-hover:border-white/[0.15] transition-colors text-center flex flex-col items-center shadow-2xl bg-white/[0.02] backdrop-blur-2xl">
       <div className={`inline-block px-4 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.08] text-xs font-extrabold tracking-widest uppercase mb-4 text-transparent bg-clip-text bg-gradient-to-r ${gradient}`}>
         {tierName} TIER
       </div>
