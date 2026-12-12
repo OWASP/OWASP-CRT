@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowRight, Github, ShieldCheck, Zap, X, Maximize, Search } from 'lucide-react';
 import { APP_CONFIG } from '../config';
+import RecentCerts from './RecentCerts';
 
 const Home = ({ setCurrentView, onLookupCertificate }) => {
   const [selectedCert, setSelectedCert] = useState(null);
@@ -88,6 +89,7 @@ const Home = ({ setCurrentView, onLookupCertificate }) => {
           {lookupError && (
             <p className="text-xs text-rose-400 mt-2">{lookupError}</p>
           )}
+          <RecentCerts onSelect={onLookupCertificate} />
         </div>
       </section>
 
