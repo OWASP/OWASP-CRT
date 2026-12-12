@@ -2,8 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { ArrowRight, Github, CheckCircle2, Loader2, AlertCircle } from 'lucide-react';
 import { APP_CONFIG } from '../config';
 import { decodeBase64Json } from '../utils/base64';
+import RecentCerts from './RecentCerts';
 
-const Verify = () => {
+const Verify = ({ onViewCertificate }) => {
   const [step, setStep] = useState(1);
   const [name, setName] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
@@ -214,6 +215,10 @@ const Verify = () => {
             >
               Continue <ArrowRight className="w-5 h-5" />
             </button>
+
+            <div className="flex flex-col items-center">
+              <RecentCerts onSelect={onViewCertificate} title="Already generated? View an existing certificate" />
+            </div>
           </div>
         )}
 
