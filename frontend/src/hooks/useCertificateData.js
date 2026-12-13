@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { APP_CONFIG } from '../config';
 import { decodeBase64Json } from '../utils/base64';
+import { saveRecentCert } from '../utils/recentCerts';
 
 export const useCertificateData = (certId) => {
   const [certUser, setCertUser] = useState(null);
@@ -55,6 +56,7 @@ export const useCertificateData = (certId) => {
         }
 
         if (!controller.signal.aborted) {
+          saveRecentCert(data);
           setCertUser(data);
         }
       } catch (e) {

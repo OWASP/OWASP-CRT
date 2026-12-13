@@ -189,7 +189,7 @@ const App = () => {
               {currentView === 'home' && (
                 <Home setCurrentView={handleSetView} onLookupCertificate={handleViewCertificate} />
               )}
-              {currentView === 'verify' && <Verify setCurrentView={handleSetView} />}
+              {currentView === 'verify' && <Verify setCurrentView={handleSetView} onViewCertificate={handleViewCertificate} />}
               {currentView === 'certificate' && (
                 <CertificateView certId={certId} setCurrentView={handleSetView} />
               )}
