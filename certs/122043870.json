@@ -1,0 +1,18 @@
+{
+  "id": "122043870",
+  "user": "angelikakasia",
+  "real_name": "Angelika Szymanowska",
+  "tier": "Bronze",
+  "score": "0.000362",
+  "last_issued": 1797217633,
+  "stats": {
+    "first_commit_date": "2026-08-15",
+    "merged_commits": "1",
+    "project_count": "1",
+    "lines_added": "97",
+    "lines_removed": "3",
+    "repositories": [
+      "precogly/precogly"
+    ]
+  }
+}
