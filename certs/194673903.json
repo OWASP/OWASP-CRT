@@ -1,0 +1,22 @@
+{
+  "id": "194673903",
+  "user": "AbdaullahAG",
+  "real_name": "Abdallah Abughallous",
+  "tier": "Silver",
+  "score": "0.003067",
+  "last_issued": 1797239840,
+  "stats": {
+    "first_commit_date": "2026-08-12",
+    "merged_commits": "5",
+    "project_count": "5",
+    "lines_added": "1215",
+    "lines_removed": "15",
+    "repositories": [
+      "OWASP/OWASP-Top-10-Neocloud-and-AI-Data-Center-Security-Risks",
+      "OWASP/cve-lite-cli",
+      "ellipse2v/SecOpsTM",
+      "OWASP/FIASSE",
+      "OWASP/CheatSheetSeries"
+    ]
+  }
+}
