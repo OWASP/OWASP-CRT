@@ -263,6 +263,12 @@
       ]
     },
     {
+      "repo": "quinnturner/owasp-js",
+      "projects": [
+        "owasp-js"
+      ]
+    },
+    {
       "repo": "radicallyopensecurity/pentext",
       "projects": [
         "pentext"
