@@ -1,0 +1,18 @@
+{
+  "id": "236246034",
+  "user": "NoxArch11",
+  "real_name": "Ahmed Korkmaz",
+  "tier": "Bronze",
+  "score": "0.000798",
+  "last_issued": 1797289816,
+  "stats": {
+    "first_commit_date": "2026-12-14",
+    "merged_commits": "2",
+    "project_count": "1",
+    "lines_added": "90",
+    "lines_removed": "88",
+    "repositories": [
+      "OWASP/wstg"
+    ]
+  }
+}
