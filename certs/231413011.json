@@ -1,0 +1,21 @@
+{
+  "id": "231413011",
+  "user": "shishir-cyber",
+  "real_name": "Shishir V",
+  "tier": "Silver",
+  "score": "0.003242",
+  "last_issued": 1797220557,
+  "stats": {
+    "first_commit_date": "2026-06-22",
+    "merged_commits": "9",
+    "project_count": "4",
+    "lines_added": "549",
+    "lines_removed": "202",
+    "repositories": [
+      "factionsecurity/faction",
+      "OWASP/SecurityShepherd",
+      "OWASP/www-project-threatatlas",
+      "OWASP/CheatSheetSeries"
+    ]
+  }
+}
