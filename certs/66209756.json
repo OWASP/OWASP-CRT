@@ -1,0 +1,19 @@
+{
+  "id": "66209756",
+  "user": "skypank-coder",
+  "real_name": "Saatwik Kumar Yadav",
+  "tier": "Gold",
+  "score": "0.014679",
+  "last_issued": 1797232574,
+  "stats": {
+    "first_commit_date": "2026-06-12",
+    "merged_commits": "31",
+    "project_count": "2",
+    "lines_added": "4633",
+    "lines_removed": "304",
+    "repositories": [
+      "OWASP/threat-dragon",
+      "OWASP/OpenCRE"
+    ]
+  }
+}
