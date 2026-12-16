@@ -3,16 +3,17 @@
   "user": "munazzaghazali7-hash",
   "real_name": "Almunazza Ghazali",
   "tier": "Silver",
-  "score": "0.002108",
-  "last_issued": 1797264347,
+  "score": "0.002797",
+  "last_issued": 1797414773,
   "stats": {
     "first_commit_date": "2026-09-14",
-    "merged_commits": "2",
-    "project_count": "1",
-    "lines_added": "834",
-    "lines_removed": "98",
+    "merged_commits": "4",
+    "project_count": "2",
+    "lines_added": "1007",
+    "lines_removed": "104",
     "repositories": [
-      "OWASP/Nest"
+      "OWASP/Nest",
+      "OWASP/DecodeBox"
     ]
   }
 }
