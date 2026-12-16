@@ -1,0 +1,18 @@
+{
+  "id": "281513557",
+  "user": "sandeep-dhuri",
+  "real_name": "Sandeep Dhuri",
+  "tier": "Gold",
+  "score": "0.007779",
+  "last_issued": 1797442062,
+  "stats": {
+    "first_commit_date": "2026-12-06",
+    "merged_commits": "9",
+    "project_count": "1",
+    "lines_added": "3439",
+    "lines_removed": "61",
+    "repositories": [
+      "OWASP/Agentic-Evidence"
+    ]
+  }
+}
