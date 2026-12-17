@@ -1,0 +1,20 @@
+{
+  "id": "142614912",
+  "user": "mannubaveja007",
+  "real_name": "Mannu Baveja",
+  "tier": "Gold",
+  "score": "0.037114",
+  "last_issued": 1797540057,
+  "stats": {
+    "first_commit_date": "2026-11-19",
+    "merged_commits": "39",
+    "project_count": "3",
+    "lines_added": "12834",
+    "lines_removed": "2531",
+    "repositories": [
+      "OWASP/SecurityShepherd",
+      "precogly/precogly",
+      "OWASP/DecodeBox"
+    ]
+  }
+}
