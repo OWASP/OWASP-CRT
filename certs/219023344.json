@@ -1,0 +1,19 @@
+{
+  "id": "219023344",
+  "user": "aaudhkumar",
+  "real_name": "aaudhkumar",
+  "tier": "Silver",
+  "score": "0.002544",
+  "last_issued": 1797629445,
+  "stats": {
+    "first_commit_date": "2026-11-14",
+    "merged_commits": "9",
+    "project_count": "2",
+    "lines_added": "393",
+    "lines_removed": "62",
+    "repositories": [
+      "OWASP/Nest",
+      "OWASP/BLT"
+    ]
+  }
+}
