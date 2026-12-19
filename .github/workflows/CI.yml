@@ -14,8 +14,11 @@ jobs:
           node-version: 20
 
       - name: Lint Worker
+        run: npx --yes eslint@10 worker/worker.js worker/worker.test.mjs
+
+      - name: Lint Worker
         run: npx --yes eslint@10 worker/worker.js
 
       - name: Validate Worker
         run: npx --yes wrangler@4 deploy --dry-run --outdir=dist
-        
+
