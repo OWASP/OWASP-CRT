@@ -49,7 +49,8 @@ To contribute code or documentation, please follow the standard GitHub flow:
 3. **Create a Branch:** Create a new, distinctly named branch for your feature or bug fix (e.g., `feature/action-workflow` or `docs/improve-readme`).
 4. **Make Your Changes:** Implement your feature or fix. Keep your commits logical and focused.
 5. **Write Clear Commit Messages:** Briefly explain *what* you changed and *why* it was necessary.
-6. **Submit a Pull Request (PR):**
+   * **if applicable, add screenshots or terminal logs to help explain your problem.**
+7. **Submit a Pull Request (PR):**
    * Open a PR against the `main` branch of the original repository.
    * Provide a clear and detailed description of your changes.
    * Explicitly link and reference any related issues (e.g., "Resolves #12").
