@@ -21,37 +21,45 @@ additions = np.array([data[u].get("total_additions", 0) for u in users], dtype=f
 deletions = np.array([data[u].get("total_deletions", 0) for u in users], dtype=float)
 commits   = np.array([data[u].get("total_commits",   0) for u in users], dtype=float)
 
-#  Step 4: Remove outliers (3×IQR on log scale) 
-raw_total     = additions + deletions
-log_raw       = np.log1p(raw_total)
-Q1, Q3        = np.percentile(log_raw, 25), np.percentile(log_raw, 75)
-upper         = Q3 + 3 * (Q3 - Q1)
-non_outlier   = log_raw <= upper
-outlier_users = set(np.array(users)[~non_outlier])
+if users:
+    #  Step 4: Remove outliers (3×IQR on log scale)
+    raw_total     = additions + deletions
+    log_raw       = np.log1p(raw_total)
+    Q1, Q3        = np.percentile(log_raw, 25), np.percentile(log_raw, 75)
+    upper         = Q3 + 3 * (Q3 - Q1)
+    non_outlier   = log_raw <= upper
+    outlier_users = set(np.array(users)[~non_outlier])
 
-clean_users     = [u for u, m in zip(users, non_outlier) if m]
-clean_additions = additions[non_outlier]
-clean_deletions = deletions[non_outlier]
-clean_commits   = commits[non_outlier]
+    clean_users     = [u for u, m in zip(users, non_outlier) if m]
+    clean_additions = additions[non_outlier]
+    clean_deletions = deletions[non_outlier]
+    clean_commits   = commits[non_outlier]
 
-#  Step 5: Normalize P99 — guarded against division by zero 
-p99_add = max(float(np.percentile(clean_additions, 99)), 1e-10)
-p99_del = max(float(np.percentile(clean_deletions, 99)), 1e-10)
-p99_cmt = max(float(np.percentile(clean_commits,   99)), 1e-10)
+    #  Step 5: Normalize P99 — guarded against division by zero
+    p99_add = max(float(np.percentile(clean_additions, 99)), 1e-10)
+    p99_del = max(float(np.percentile(clean_deletions, 99)), 1e-10)
+    p99_cmt = max(float(np.percentile(clean_commits,   99)), 1e-10)
 
-add_norm = np.clip(clean_additions / p99_add, 0, 1)
-del_norm = np.clip(clean_deletions / p99_del, 0, 1)
-cmt_norm = np.clip(clean_commits   / p99_cmt, 0, 1)
+    add_norm = np.clip(clean_additions / p99_add, 0, 1)
+    del_norm = np.clip(clean_deletions / p99_del, 0, 1)
+    cmt_norm = np.clip(clean_commits   / p99_cmt, 0, 1)
 
-#  Step 6: Weighted contribution score 
-scores = add_norm * 0.50 + del_norm * 0.40 + cmt_norm * 0.10
+    #  Step 6: Weighted contribution score
+    scores = add_norm * 0.50 + del_norm * 0.40 + cmt_norm * 0.10
 
-#  Step 7: Thresholds 
+    #  Step 7: Thresholds
 
-silver_threshold = float(np.percentile(scores, 40))
-gold_threshold   = float(np.percentile(scores, 75))
+    silver_threshold = float(np.percentile(scores, 40))
+    gold_threshold   = float(np.percentile(scores, 75))
 
-score_map = dict(zip(clean_users, scores))
+    score_map = dict(zip(clean_users, scores))
+
+else:
+    outlier_users = set()
+    scores = np.array([], dtype=float)
+    silver_threshold = None
+    gold_threshold = None
+    score_map = {}
 
 #  Distribution 
 total    = len(raw_data)
@@ -59,9 +67,15 @@ n_zero   = len(zero_line_users)
 n_bronze = sum(1 for s in scores if s < silver_threshold)
 n_silver = sum(1 for s in scores if silver_threshold <= s < gold_threshold)
 n_gold   = sum(1 for s in scores if s >= gold_threshold) + len(outlier_users)
+if total == 0:
+    print("No contributors found in the dataset.")
+    raise SystemExit(0)
 
-print(f"\nSilver threshold (P40) : {silver_threshold:.6f}")
-print(f"Gold   threshold (P75) : {gold_threshold:.6f}")
+if silver_threshold is None:
+    print("\nNo eligible contributors for ranking.")
+else:
+    print(f"\nSilver threshold (P40) : {silver_threshold:.6f}")
+    print(f"Gold   threshold (P75) : {gold_threshold:.6f}")
 print(f"\n{'─'*45}")
 print(f"Total users      : {total}")
 print(f"  No Certificate : {n_zero:4d}  ({n_zero/total*100:.1f}%)")
