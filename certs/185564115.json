@@ -1,0 +1,18 @@
+{
+  "id": "185564115",
+  "user": "beini-faxianl",
+  "real_name": "Yifeng Zheng",
+  "tier": "Bronze",
+  "score": "0.000268",
+  "last_issued": 1797640557,
+  "stats": {
+    "first_commit_date": "2026-12-18",
+    "merged_commits": "1",
+    "project_count": "1",
+    "lines_added": "19",
+    "lines_removed": "16",
+    "repositories": [
+      "OWASP/wstg"
+    ]
+  }
+}
