@@ -1,0 +1,18 @@
+{
+  "id": "139481832",
+  "user": "nizba06",
+  "real_name": "Umme Nizba",
+  "tier": "Bronze",
+  "score": "0.000193",
+  "last_issued": 1797706507,
+  "stats": {
+    "first_commit_date": "2026-12-09",
+    "merged_commits": "1",
+    "project_count": "1",
+    "lines_added": "4",
+    "lines_removed": "0",
+    "repositories": [
+      "OWASP/CheatSheetSeries"
+    ]
+  }
+}
