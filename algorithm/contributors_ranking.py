@@ -69,7 +69,7 @@ n_silver = sum(1 for s in scores if silver_threshold <= s < gold_threshold)
 n_gold   = sum(1 for s in scores if s >= gold_threshold) + len(outlier_users)
 if total == 0:
     print("No contributors found in the dataset.")
-    raise SystemExit(0)
+    raise SystemExit(1)
 
 if silver_threshold is None:
     print("\nNo eligible contributors for ranking.")

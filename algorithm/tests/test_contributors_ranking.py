@@ -22,7 +22,7 @@ def contributor(additions=0, deletions=0, commits=0):
 
 class ContributorRankingTests(unittest.TestCase):
 
-    def run_ranking(self, dataset, commands="exit\n"):
+    def run_ranking(self, dataset, commands="exit\n", *, expected_exit_code=0):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "owasp_global_stats.json"
 
@@ -41,22 +41,23 @@ class ContributorRankingTests(unittest.TestCase):
             )
 
             self.assertEqual(
-                result.returncode, 0, result.stderr
+                result.returncode, expected_exit_code, result.stderr
             )
             self.assertEqual(result.stderr, "")
 
             return result.stdout
 
     def test_empty_dataset(self):
-        output = self.run_ranking({})
+        output = self.run_ranking({}, expected_exit_code=1)
         self.assertIn(
             "No contributors found", output
         )
 
     def test_organization_only(self):
-        output = self.run_ranking({
-            "OWASPFoundation": contributor(100, 20, 5)
-        })
+        output = self.run_ranking(
+            {"OWASPFoundation": contributor(100, 20, 5)},
+            expected_exit_code=1,
+        )
         self.assertIn(
             "No contributors found", output
         )
