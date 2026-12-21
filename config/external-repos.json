@@ -33,6 +33,12 @@
       ]
     },
     {
+      "owner": "SasanLabs",
+      "projects": [
+        "vulnerableapp"
+      ]
+    },
+    {
       "owner": "SecuritySilverbacks",
       "projects": [
         "core-business-application-security"
@@ -302,13 +308,6 @@
       "repo": "SamuraiWTF/samuraiwtf",
       "projects": [
         "samuraiwtf"
-      ]
-    },
-    {
-      "repo": "SasanLabs/VulnerableApp",
-      "projects": [
-        "vulnerableapp",
-        "vulnerableapp-facade"
       ]
     },
     {
