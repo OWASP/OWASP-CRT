@@ -16,9 +16,8 @@ jobs:
       - name: Lint Worker
         run: npx --yes eslint@10 worker/worker.js worker/worker.test.mjs
 
-      - name: Lint Worker
-        run: npx --yes eslint@10 worker/worker.js
+      - name: Test Worker
+        run: node --test worker/worker.test.mjs
 
       - name: Validate Worker
         run: npx --yes wrangler@4 deploy --dry-run --outdir=dist
-
