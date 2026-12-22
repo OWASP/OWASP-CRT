@@ -8,6 +8,10 @@ with open("owasp_global_stats.json", "r", encoding="utf-8") as f:
 #  Step 1: Remove main organization account
 raw_data = {u: v for u, v in raw_data.items() if u != "OWASPFoundation"}
 
+if not raw_data:
+    print("No contributors found in the dataset.")
+    raise SystemExit(1)
+
 #  Step 2: Zero-line users → No Certificate 
 zero_line_users = {
     u for u, v in raw_data.items()
@@ -67,9 +71,6 @@ n_zero   = len(zero_line_users)
 n_bronze = sum(1 for s in scores if s < silver_threshold)
 n_silver = sum(1 for s in scores if silver_threshold <= s < gold_threshold)
 n_gold   = sum(1 for s in scores if s >= gold_threshold) + len(outlier_users)
-if total == 0:
-    print("No contributors found in the dataset.")
-    raise SystemExit(1)
 
 if silver_threshold is None:
     print("\nNo eligible contributors for ranking.")
