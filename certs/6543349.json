@@ -1,0 +1,20 @@
+{
+  "id": "6543349",
+  "user": "lucacapacci",
+  "real_name": "Luca Capacci",
+  "tier": "Gold",
+  "score": "0.031012",
+  "last_issued": 1797960887,
+  "stats": {
+    "first_commit_date": "2024-12-12",
+    "merged_commits": "49",
+    "project_count": "3",
+    "lines_added": "9567",
+    "lines_removed": "1767",
+    "repositories": [
+      "OWASP/mastg",
+      "CycloneDX/cyclonedx.org-archived",
+      "CycloneDX/Sunshine"
+    ]
+  }
+}
