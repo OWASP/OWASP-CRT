@@ -265,7 +265,8 @@ export default {
       });
 
     } catch (error) {
-      const safeErrorMessage = escapeHTML(error.message || "Unknown error");
+      const rawErrorMessage = String(error?.message || "Unknown error");
+      const safeErrorMessage = escapeHTML(rawErrorMessage);
       const targetOriginJSON = jsonForScript(ALLOWED_ORIGIN);
 
       const html = `
@@ -307,7 +308,7 @@ export default {
             </div>
             <script>
               const targetOrigin = ${targetOriginJSON};
-              const errMsg = ${jsonForScript(safeErrorMessage)};
+              const errMsg = ${jsonForScript(rawErrorMessage)};
               
               if (window.opener) {
                 window.opener.postMessage({ status: 'error', message: errMsg }, targetOrigin);
