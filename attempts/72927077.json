@@ -1,1 +1,1 @@
-{"last_attempt": 1796049976, "status": "error", "message": "No verified commits found in the OWASP or GenAI Security Project repositories.", "apply_limit": true}
+{"last_attempt": 1798040386, "status": "error", "message": "No verified commits found in OWASP project repositories (including GenAI Security Project and external OWASP projects).", "apply_limit": true}
