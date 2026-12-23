@@ -1,0 +1,18 @@
+{
+  "id": "264654485",
+  "user": "DevCop95",
+  "real_name": "Yared Henriquez",
+  "tier": "Bronze",
+  "score": "0.000736",
+  "last_issued": 1798069401,
+  "stats": {
+    "first_commit_date": "2026-12-23",
+    "merged_commits": "3",
+    "project_count": "1",
+    "lines_added": "74",
+    "lines_removed": "16",
+    "repositories": [
+      "OWASP/wstg"
+    ]
+  }
+}
