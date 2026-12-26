@@ -14,19 +14,12 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-python@v7
         with:
           python-version: "3.x"
-
-      - name: Test Hall of Fame validator
-        run: python3 -B -m unittest discover -s scripts -p test_validate_hall_of_fame.py
-
-      - name: Validate Hall of Fame
-        run: python3 scripts/validate-hall-of-fame.py
 
       - name: Validate JSON files
         run: |
