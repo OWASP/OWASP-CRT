@@ -1,0 +1,18 @@
+{
+  "id": "180747909",
+  "user": "mohityadav8",
+  "real_name": "Mohit Yadav",
+  "tier": "Bronze",
+  "score": "0.000816",
+  "last_issued": 1798265802,
+  "stats": {
+    "first_commit_date": "2026-04-20",
+    "merged_commits": "4",
+    "project_count": "1",
+    "lines_added": "23",
+    "lines_removed": "10",
+    "repositories": [
+      "adeyosemanputra/pygoat"
+    ]
+  }
+}
