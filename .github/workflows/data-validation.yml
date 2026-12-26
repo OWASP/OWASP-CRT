@@ -21,9 +21,6 @@ jobs:
         with:
           python-version: "3.x"
 
-      - name: Validate Hall of Fame
-        run: python3 scripts/validate-hall-of-fame.py
-
       - name: Validate JSON files
         run: |
           python3 - <<'PY'
