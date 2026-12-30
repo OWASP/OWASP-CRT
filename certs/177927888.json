@@ -1,0 +1,18 @@
+{
+  "id": "177927888",
+  "user": "mohdaffan01",
+  "real_name": "mohdaffan",
+  "tier": "Bronze",
+  "score": "0.000196",
+  "last_issued": 1798636492,
+  "stats": {
+    "first_commit_date": "2026-12-30",
+    "merged_commits": "1",
+    "project_count": "1",
+    "lines_added": "2",
+    "lines_removed": "2",
+    "repositories": [
+      "OWASP/AISVS"
+    ]
+  }
+}
