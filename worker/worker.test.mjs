@@ -70,3 +70,35 @@ test("OAuth errors are HTML-escaped but preserved in the script payload", async 
     globalThis.fetch = originalFetch;
   }
 });
+
+const certificateNames = [
+  ["Vietnamese", "Trang Thanh Tú", "Trang Thanh Tu"],
+  ["decomposed", "Trang Thanh Tu\u0301", "Trang Thanh Tu"],
+  ["stroke and tones", "Đặng Đình", "Dang Dinh"],
+  ["lowercase stroke", "đỗ", "do"],
+  ["Latin accents", "José García", "Jose Garcia"],
+  ["ASCII", "Trang Thanh Tu", "Trang Thanh Tu"],
+  ["spaces and hyphen", "  Anne-Marie   Lee ", "Anne-Marie Lee"],
+  ["length cap", "A".repeat(32), "A".repeat(30)],
+  ["punctuation", "A.!B1", "AB"],
+  ["invalid", "123", null],
+  ["too short", "A", null],
+];
+
+for (const [label, input, expected] of certificateNames) {
+  test(`Certificate name: ${label}`, async () => {
+    const url = new URL("https://example.invalid/start");
+    url.searchParams.set("name", input);
+    const res = await worker.fetch(new Request(url), {
+      GITHUB_CLIENT_ID: "local-test",
+    });
+    if (expected === null) {
+      assert.equal(res.status, 400);
+      return;
+    }
+    assert.equal(res.status, 302);
+    const state = new URL(res.headers.get("location")).searchParams.get("state");
+    const payload = JSON.parse(Buffer.from(state, "base64").toString("utf8"));
+    assert.equal(payload.name, expected);
+  });
+}
