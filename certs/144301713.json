@@ -1,0 +1,18 @@
+{
+  "id": "144301713",
+  "user": "thanhtu1305",
+  "real_name": "Trang Thanh T",
+  "tier": "Bronze",
+  "score": "0.000388",
+  "last_issued": 1798712677,
+  "stats": {
+    "first_commit_date": "2026-12-30",
+    "merged_commits": "2",
+    "project_count": "1",
+    "lines_added": "7",
+    "lines_removed": "1",
+    "repositories": [
+      "OWASP/wstg"
+    ]
+  }
+}
