@@ -1,0 +1,18 @@
+{
+  "id": "245021",
+  "user": "simkimsia",
+  "real_name": "SIM Kim Sia",
+  "tier": "Silver",
+  "score": "0.001173",
+  "last_issued": 1798693111,
+  "stats": {
+    "first_commit_date": "2026-12-08",
+    "merged_commits": "5",
+    "project_count": "1",
+    "lines_added": "133",
+    "lines_removed": "4",
+    "repositories": [
+      "OWASP/APTS"
+    ]
+  }
+}
