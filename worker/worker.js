@@ -11,6 +11,11 @@ export default {
     const sanitizeFullName = (name) => {
       if (!name) return null;
       const sanitized = name
+        // Fold Latin accents before applying the existing ASCII allowlist.
+        // Vietnamese D with stroke has no canonical decomposition.
+        .normalize('NFD')
+        .replace(/Đ/g, 'D')
+        .replace(/đ/g, 'd')
         .replace(/[^a-zA-Z\s\-]/g, '')
         .replace(/\s+/g, ' ')
         .substring(0, 30)
