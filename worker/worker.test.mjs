@@ -2,6 +2,35 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import worker from "./worker.js";
 
+async function nameAfterStart(name) {
+  const response = await worker.fetch(
+    new Request(`https://crt.owasp.org/start?name=${encodeURIComponent(name)}`),
+    { GITHUB_CLIENT_ID: "test-client" }
+  );
+  assert.equal(response.status, 302);
+
+  const state = new URL(response.headers.get("Location")).searchParams.get("state");
+  return JSON.parse(decodeURIComponent(escape(atob(state)))).name;
+}
+
+test("names keep the letters of every language", async () => {
+  for (const name of ["Görkem Hayan", "Şule Çağrı Işık", "Łukasz Żółć", "Анна-Мария", "राहुल शर्मा", "王伟"]) {
+    assert.equal(await nameAfterStart(name), name);
+  }
+});
+
+test("a decomposed letter becomes one character", async () => {
+  assert.equal(await nameAfterStart("Go\u0308rkem"), "Görkem");
+});
+
+test("symbols, digits and control characters are removed from names", async () => {
+  assert.equal(await nameAfterStart("Ann<script>1;\u202E  Lee\u0000"), "Annscript Lee");
+});
+
+test("long names are cut to 30 characters and never inside a character", async () => {
+  assert.equal(await nameAfterStart("𠮷".repeat(31)), "𠮷".repeat(30));
+});
+
 test("OAuth errors are HTML-escaped but preserved in the script payload", async () => {
   const originalFetch = globalThis.fetch;
 
