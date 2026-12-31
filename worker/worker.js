@@ -10,11 +10,12 @@ export default {
 
     const sanitizeFullName = (name) => {
       if (!name) return null;
-      const sanitized = name
-        .replace(/[^a-zA-Z\s\-]/g, '')
-        .replace(/\s+/g, ' ')
-        .substring(0, 30)
-        .trim();
+      // Keep letters of every language, and the combining marks that some scripts need.
+      const letters = name
+        .normalize('NFC')
+        .replace(/[^\p{L}\p{M}\s\-]/gu, '')
+        .replace(/\s+/g, ' ');
+      const sanitized = [...letters].slice(0, 30).join('').trim();
       if (sanitized.length < 2) return null;
       return sanitized;
     };

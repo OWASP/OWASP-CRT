@@ -42,7 +42,7 @@ jobs:
           REAL_NAME_INPUT: ${{ github.event.client_payload.full_name }}
           GH_TOKEN: ${{ github.event.client_payload.user_token }}
         run: |
-          import urllib.request, urllib.parse, json, os, sys, re, time, math
+          import urllib.request, urllib.parse, json, os, sys, re, time, math, unicodedata
           import concurrent.futures
           
           now = time.time()
@@ -115,7 +115,9 @@ jobs:
 
               if raw_name and (len(raw_name) < 2 or len(raw_name) > 30):
                   abort_with_error("Input Error: Name must be between 2 and 30 characters.")
-              if re.search(r'[^\w\s.\-]', raw_name):
+              # \w has no combining marks, but names in Hindi, for example, need them.
+              name_without_marks = ''.join(c for c in raw_name if not unicodedata.category(c).startswith('M'))
+              if re.search(r'[^\w\s.\-]', name_without_marks):
                   abort_with_error("Input Error: Name contains restricted characters.")
                   
               real_name = raw_name if raw_name else user

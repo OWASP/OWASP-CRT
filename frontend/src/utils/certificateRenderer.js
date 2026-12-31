@@ -21,6 +21,7 @@ export const renderCertificateToCanvas = (canvas, certUser, setPreviewImage) => 
   images.logo.src = `${APP_CONFIG.assetsPath}/owasp-logo.svg`;
   images.sign.src = `${APP_CONFIG.assetsPath}/sign.svg`;
 
+  const displayName = certUser.real_name || certUser.user || "UNKNOWN";
   const currentTier = certUser.tier || "Bronze";
   switch (currentTier) {
     case "Bronze": images.pattern.src = `${APP_CONFIG.assetsPath}/stage-1.svg`; break;
@@ -252,7 +253,6 @@ export const renderCertificateToCanvas = (canvas, certUser, setPreviewImage) => 
     const idWidth = ctx.measureText(certIdText).width;
     ctx.fillText(certIdText, bx + (bw - idWidth) / 2, 1082);
 
-    const displayName = certUser.real_name || certUser.user || "UNKNOWN";
     const nameFontSize = getResponsiveFontSize(ctx, displayName, "Anton", 260, 2100);
     ctx.font = `400 ${nameFontSize}px 'Anton'`;
     ctx.fillText(displayName, 190, 1680);
@@ -320,7 +320,8 @@ export const renderCertificateToCanvas = (canvas, certUser, setPreviewImage) => 
     settledImages++;
     if (settledImages === totalImages && !isCancelled) {
       Promise.allSettled([
-        document.fonts.load('400 260px "Anton"'),
+        // The font is split by script, so pass the name to load the parts it needs (ş, ł, ...).
+        document.fonts.load('400 260px "Anton"', displayName),
         document.fonts.load('200 62px "Inter"'),
         document.fonts.load('300 70px "Inter"'),
         document.fonts.load('400 65px "Inter"'),
