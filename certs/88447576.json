@@ -1,0 +1,20 @@
+{
+  "id": "88447576",
+  "user": "shengwei-peng",
+  "real_name": "Sheng-Wei Peng",
+  "tier": "Gold",
+  "score": "0.006408",
+  "last_issued": 1798917300,
+  "stats": {
+    "first_commit_date": "2026-12-25",
+    "merged_commits": "10",
+    "project_count": "3",
+    "lines_added": "2555",
+    "lines_removed": "49",
+    "repositories": [
+      "OWASP/DockSec",
+      "OWASP/legacy2mcp",
+      "OWASP/wstg"
+    ]
+  }
+}
