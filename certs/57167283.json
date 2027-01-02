@@ -1,0 +1,18 @@
+{
+  "id": "57167283",
+  "user": "secretguard",
+  "real_name": "Sarath G",
+  "tier": "Bronze",
+  "score": "0.000302",
+  "last_issued": 1798870976,
+  "stats": {
+    "first_commit_date": "2027-01-01",
+    "merged_commits": "1",
+    "project_count": "1",
+    "lines_added": "67",
+    "lines_removed": "0",
+    "repositories": [
+      "owasp-vwad/owasp-vwad.github.io"
+    ]
+  }
+}
